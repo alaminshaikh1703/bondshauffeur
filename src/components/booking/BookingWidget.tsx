@@ -14,6 +14,8 @@ import {
   ChevronRight,
   ArrowRight,
   X,
+  LocateFixed,
+  Loader2,
 } from "lucide-react";
 import { BookRideModal } from "@/components/ui/BookRideModal";
 
@@ -140,6 +142,8 @@ export function BookingWidget() {
   const [timeOpen, setTimeOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [bookModalOpen, setBookModalOpen] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
 
   // References for outside click dismissal
   const pickupRef = useRef<HTMLDivElement>(null);
@@ -224,6 +228,62 @@ export function BookingWidget() {
     setCalendarOpen(false);
   };
 
+  const handleUseCurrentLocation = () => {
+    if (isLocating) return;
+    setLocationError(null);
+
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocationError("Location access isn't supported by your browser. Please type your pickup address.");
+      return;
+    }
+
+    setIsLocating(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        let resolvedAddress = `Current Location (${latitude.toFixed(5)}, ${longitude.toFixed(5)})`;
+
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
+            { headers: { Accept: "application/json" } }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data?.address;
+            if (addr) {
+              const street = [addr.house_number, addr.road].filter(Boolean).join(" ");
+              const area = addr.suburb || addr.neighbourhood || addr.town || addr.village;
+              const city = addr.city || addr.state_district || addr.county;
+              const parts = [street || addr.amenity || addr.building, area, city].filter(Boolean);
+              if (parts.length > 0) {
+                resolvedAddress = parts.join(", ");
+              } else if (data.display_name) {
+                resolvedAddress = data.display_name.split(",").slice(0, 3).join(",").trim();
+              }
+            }
+          }
+        } catch {
+          // Fallback to coordinates if reverse geocoding is unavailable
+        }
+
+        setPickup(resolvedAddress);
+        setIsLocating(false);
+        setPickupOpen(false);
+      },
+      (err) => {
+        setIsLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setLocationError("Location permission denied. Allow GPS access or select a location below.");
+        } else {
+          setLocationError("Unable to detect your location right now. Please try again or type your address.");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading) return;
@@ -297,7 +357,7 @@ export function BookingWidget() {
           <form onSubmit={handleSubmit} className="w-full">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-3.5 items-end">
               {/* Column 1: 'Pickup location' */}
-              <div ref={pickupRef} className="col-span-1 lg:col-span-3 relative">
+              <div ref={pickupRef} className={`col-span-1 lg:col-span-3 relative ${pickupOpen ? "z-50" : "z-10"}`}>
                 <div className="bg-[#131922]/90 hover:bg-[#1A222E]/95 focus-within:bg-[#1A222E] focus-within:ring-1 focus-within:ring-[#C5A059] focus-within:border-[#C5A059]/50 border border-white/15 hover:border-white/25 rounded-xl px-3.5 py-2.5 transition-all shadow-inner shadow-black/20">
                   <label
                     htmlFor="pickup-location-input"
@@ -351,7 +411,7 @@ export function BookingWidget() {
                 {pickupOpen && (
                   <div
                     data-lenis-prevent
-                    className="fixed sm:absolute inset-x-3 sm:inset-x-auto bottom-3 sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:min-w-[340px] bg-[#0B0E14]/98 sm:bg-[#131922]/95 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-xl p-3 z-50 max-h-[60vh] sm:max-h-64 overflow-y-auto overscroll-contain scrollbar-none animate-in fade-in slide-in-from-bottom-2 duration-150 shadow-2xl"
+                    className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:min-w-[340px] bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[280px] sm:max-h-64 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
                   >
                     <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">
@@ -367,6 +427,36 @@ export function BookingWidget() {
                       </button>
                     </div>
                     <div className="space-y-1">
+                      {/* Featured First Option: Device GPS Current Location */}
+                      <button
+                        type="button"
+                        onClick={handleUseCurrentLocation}
+                        disabled={isLocating}
+                        className="w-full text-left px-3 py-2.5 rounded-lg bg-[#C5A059]/10 hover:bg-[#C5A059]/20 border border-[#C5A059]/30 transition-colors cursor-pointer group flex items-start gap-2.5 mb-1.5 disabled:opacity-75"
+                      >
+                        {isLocating ? (
+                          <Loader2 className="w-4 h-4 text-[#C5A059] mt-0.5 shrink-0 animate-spin" />
+                        ) : (
+                          <LocateFixed className="w-4 h-4 text-[#C5A059] mt-0.5 shrink-0 group-hover:scale-110 transition-transform" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-semibold text-[#F4E8D1] truncate">
+                            {isLocating ? "Pinpointing your location..." : "Use Current Location"}
+                          </div>
+                          <div className="text-xs text-[#C5A059]/90 truncate">
+                            {isLocating
+                              ? "Accessing device GPS for effortless pickup"
+                              : "Auto-fill your exact pickup address via GPS"}
+                          </div>
+                        </div>
+                      </button>
+
+                      {locationError && (
+                        <p className="px-3 py-1.5 text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg mb-1.5">
+                          {locationError}
+                        </p>
+                      )}
+
                       {filteredPickupLocations.length > 0 ? (
                         filteredPickupLocations.map((loc, idx) => {
                           const isSelected = pickup === loc.title;
@@ -416,7 +506,7 @@ export function BookingWidget() {
 
               {/* Column 2: In "One way" mode: 'Drop-off location'; in "By the hour" mode: 'Duration' */}
               {mode === "transfer" ? (
-                <div ref={dropoffRef} className="col-span-1 lg:col-span-3 relative">
+                <div ref={dropoffRef} className={`col-span-1 lg:col-span-3 relative ${dropoffOpen ? "z-50" : "z-10"}`}>
                   <div className="bg-[#131922]/90 hover:bg-[#1A222E]/95 focus-within:bg-[#1A222E] focus-within:ring-1 focus-within:ring-[#C5A059] focus-within:border-[#C5A059]/50 border border-white/15 hover:border-white/25 rounded-xl px-3.5 py-2.5 transition-all shadow-inner shadow-black/20">
                     <label
                       htmlFor="dropoff-location-input"
@@ -452,7 +542,7 @@ export function BookingWidget() {
                   {dropoffOpen && (
                     <div
                       data-lenis-prevent
-                      className="fixed sm:absolute inset-x-3 sm:inset-x-auto bottom-3 sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:min-w-[340px] bg-[#0B0E14]/98 sm:bg-[#131922]/95 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-xl p-3 z-50 max-h-[60vh] sm:max-h-64 overflow-y-auto overscroll-contain scrollbar-none animate-in fade-in slide-in-from-bottom-2 duration-150 shadow-2xl"
+                      className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:min-w-[340px] bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[280px] sm:max-h-64 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
                     >
                       <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
                         <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">
@@ -515,7 +605,7 @@ export function BookingWidget() {
                   )}
                 </div>
               ) : (
-                <div ref={durationRef} className="col-span-1 lg:col-span-3 relative">
+                <div ref={durationRef} className={`col-span-1 lg:col-span-3 relative ${durationOpen ? "z-50" : "z-10"}`}>
                   <div
                     onClick={() => {
                       setDurationOpen(!durationOpen);
@@ -548,7 +638,7 @@ export function BookingWidget() {
                   {durationOpen && (
                     <div
                       data-lenis-prevent
-                      className="fixed sm:absolute inset-x-3 sm:inset-x-auto bottom-3 sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-72 bg-[#0B0E14]/98 sm:bg-[#131922]/95 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-xl p-3 z-50 max-h-[60vh] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none animate-in fade-in slide-in-from-bottom-2 duration-150 shadow-2xl"
+                      className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-72 bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[260px] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
                     >
                       <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
                         <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">
@@ -592,7 +682,7 @@ export function BookingWidget() {
               )}
 
               {/* Column 3: 'Date' selector with interactive calendar popover */}
-              <div ref={dateRef} className="col-span-1 sm:col-span-1 lg:col-span-2 relative">
+              <div ref={dateRef} className={`col-span-1 sm:col-span-1 lg:col-span-2 relative ${calendarOpen ? "z-50" : "z-10"}`}>
                 <div
                   onClick={() => {
                     setCalendarOpen(!calendarOpen);
@@ -625,7 +715,7 @@ export function BookingWidget() {
                 {calendarOpen && (
                   <div
                     data-lenis-prevent
-                    className="fixed sm:absolute inset-x-3 sm:inset-x-auto bottom-3 sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-80 bg-[#0B0E14]/98 sm:bg-[#131922]/95 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-xl p-4 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150 shadow-2xl"
+                    className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-80 bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-4 z-50 shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
                   >
                     <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/10 sm:border-none">
                       <span className="text-sm font-semibold text-white">
@@ -705,7 +795,7 @@ export function BookingWidget() {
               </div>
 
               {/* Column 4: 'Pickup time' selector */}
-              <div ref={timeRef} className="col-span-1 sm:col-span-1 lg:col-span-2 relative">
+              <div ref={timeRef} className={`col-span-1 sm:col-span-1 lg:col-span-2 relative ${timeOpen ? "z-50" : "z-10"}`}>
                 <div
                   onClick={() => {
                     setTimeOpen(!timeOpen);
@@ -742,7 +832,7 @@ export function BookingWidget() {
                 {timeOpen && (
                   <div
                     data-lenis-prevent
-                    className="fixed sm:absolute inset-x-3 sm:inset-x-auto bottom-3 sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-56 bg-[#0B0E14]/98 sm:bg-[#131922]/95 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-xl p-3 z-50 max-h-[60vh] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none animate-in fade-in slide-in-from-bottom-2 duration-150 shadow-2xl"
+                    className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-56 bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[260px] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
                   >
                     <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">

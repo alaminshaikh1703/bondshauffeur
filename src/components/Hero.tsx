@@ -7,7 +7,7 @@ import { BookingWidget } from "@/components/booking/BookingWidget";
 
 export function Hero() {
   return (
-    <section className="hero-section relative z-10 min-h-[100svh] sm:min-h-[860px] lg:min-h-[960px] w-full flex flex-col justify-end pt-24 pb-8 sm:pb-16 bg-transparent">
+    <section className="hero-section relative z-30 min-h-[100svh] sm:min-h-[860px] lg:min-h-[960px] w-full flex flex-col justify-end pt-24 pb-8 sm:pb-16 bg-transparent">
       {/* 1. Hero Luxury Background: Crisp 2K rendering with seamless bottom fade */}
       <div
         className="hero-fixed-bg fixed top-0 left-0 w-full h-screen -z-10 pointer-events-none select-none overflow-hidden"
