@@ -21,18 +21,18 @@ export default function ScrollEffects() {
           isMobile: boolean;
         };
 
-        // 1. Hero content fade & subtle lift over fixed background
+        // 1. Hero content fade & subtle lift while Services section curtains up over the Hero
         const heroSection = document.querySelector(".hero-section");
         if (heroSection) {
           gsap.to(".hero-content, .hero-booking-wrapper", {
-            y: -50,
+            y: -60,
             opacity: 0,
             ease: "none",
             scrollTrigger: {
               trigger: heroSection,
-              start: "30% top",
-              end: "bottom top",
-              scrub: 0.5,
+              start: "25% top",
+              end: "85% top",
+              scrub: true,
             },
           });
 
@@ -56,17 +56,17 @@ export default function ScrollEffects() {
           if (headingElements.length > 0) {
             gsap.fromTo(
               headingElements,
-              { opacity: 0, y: 28 },
+              { opacity: 0, y: 32 },
               {
                 opacity: 1,
                 y: 0,
-                duration: 0.7,
+                duration: 0.75,
                 ease: "power3.out",
                 stagger: 0.12,
                 scrollTrigger: {
                   trigger: servicesHeadingBlock,
-                  start: "top 78%",
-                  once: true,
+                  start: "top 85%",
+                  toggleActions: "play none none reverse",
                 },
               }
             );
@@ -118,7 +118,7 @@ export default function ScrollEffects() {
                 end: isMobile ? "+=140%" : "+=260%",
                 pin: true,
                 pinSpacing: true,
-                scrub: isMobile ? 0.5 : 0.8,
+                scrub: true,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
               },

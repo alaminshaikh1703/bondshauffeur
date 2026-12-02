@@ -15,7 +15,7 @@ import {
   ArrowRight,
   X,
 } from "lucide-react";
-import { ESCAPE_SITE_URL } from "@/config/site";
+import { ESCAPE_SITE_URL, SITE_CONTACT } from "@/config/site";
 
 interface LuxuryMenuDrawerProps {
   isOpen: boolean;
@@ -54,7 +54,7 @@ const MAIN_PAGES: NavLinkItem[] = [
   },
   {
     title: "Vehicle Fleet",
-    subtitle: "Executive Sedan, Luxury SUV & Luxury VAN",
+    subtitle: "Executive Sedan, Luxury SUV & Luxury Van",
     targetId: "fleet",
     action: "scroll",
   },
@@ -283,14 +283,14 @@ export function LuxuryMenuDrawer({
                   {/* Phone */}
                   <div>
                     <span className="text-[10px] uppercase tracking-widest text-neutral-400 block mb-0.5">
-                      24/7 Global Concierge
+                      {SITE_CONTACT.phoneRegionLabel}
                     </span>
                     <a
-                      href="tel:+6498887766"
+                      href={SITE_CONTACT.phoneHref}
                       className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-white hover:text-amber-200 transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5 text-amber-200/90" />
-                      <span>+64 9 888 7766</span>
+                      <span>{SITE_CONTACT.phoneDisplay}</span>
                     </a>
                   </div>
 
@@ -300,11 +300,11 @@ export function LuxuryMenuDrawer({
                       Private Inquiries
                     </span>
                     <a
-                      href="mailto:concierge@bondchauffeur.co.nz"
+                      href={SITE_CONTACT.emailHref}
                       className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-white hover:text-amber-200 transition-colors"
                     >
                       <Mail className="w-3.5 h-3.5 text-amber-200/90" />
-                      <span>concierge@bondchauffeur.co.nz</span>
+                      <span>{SITE_CONTACT.email}</span>
                     </a>
                   </div>
 

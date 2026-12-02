@@ -2,11 +2,8 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
-    "./resources/**/*.blade.php",
-    "./resources/**/*.{js,ts,jsx,tsx}",
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/travel/**/*.{js,ts,jsx,tsx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
@@ -31,18 +28,6 @@ const config: Config = {
           textSecondary: "#94A3B8",
           textMuted: "#64748B",
         },
-        // Backward compatibility mapping for existing components
-        blacklane: {
-          dark: "#0F1319",
-          card: "#131922",
-          surface: "#1A222E",
-          border: "rgba(255, 255, 255, 0.12)",
-          blue: "#0F63BD",
-          blueHover: "#0D529C",
-          blueLight: "#AECFF3",
-          textMuted: "#94A3B8",
-        },
-        // Bond Chauffeur New Zealand Expedition Design System (Kudanil Reference)
         persian: "#003357",
         accent: "#4589BC",
         surface: "#F2EBE3",
@@ -61,19 +46,16 @@ const config: Config = {
         },
       },
       transitionTimingFunction: {
-        kudanil: "cubic-bezier(0.785, 0.135, 0.15, 0.86)",
+        editorial: "cubic-bezier(0.785, 0.135, 0.15, 0.86)",
       },
       fontFamily: {
-        display: ["'Forma DJR Deck'", "'Plus Jakarta Sans'", "Arial", "sans-serif"],
+        display: ["'Forma DJR Deck'", "Arial", "sans-serif"],
         serif: ["'Forma DJR Deck'", "Arial", "sans-serif"],
         sans: ["'Forma DJR Micro'", "Arial", "sans-serif"],
         heading: ["'Forma DJR Deck'", "Arial", "sans-serif"],
         body: ["'Forma DJR Micro'", "Arial", "sans-serif"],
         deck: ["'Forma DJR Deck'", "Arial", "sans-serif"],
         micro: ["'Forma DJR Micro'", "Arial", "sans-serif"],
-        cormorant: ["'Forma DJR Deck'", "Arial", "sans-serif"],
-        montserrat: ["'Forma DJR Micro'", "Arial", "sans-serif"],
-        jakarta: ["'Forma DJR Micro'", "Arial", "sans-serif"],
       },
       boxShadow: {
         glass: "0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.12)",
@@ -86,18 +68,6 @@ const config: Config = {
         "18": "4.5rem",
         "22": "5.5rem",
         "30": "7.5rem",
-        "space-1": "2px",
-        "space-2": "10px",
-        "space-3": "12px",
-        "space-4": "16px",
-        "space-5": "20px",
-        "space-6": "24px",
-        "space-7": "25px",
-        "space-8": "32px",
-        "space-9": "40px",
-        "space-10": "60px",
-        "space-11": "150px",
-        "space-12": "200px",
       },
       keyframes: {
         marquee: {
@@ -115,7 +85,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [require("tailwindcss-animate")],
 };
 
 export default config;

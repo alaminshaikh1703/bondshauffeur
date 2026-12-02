@@ -29,7 +29,12 @@ pnpm-debug.log*
 # Vercel
 .vercel
 
-# Operating System files
+# Local SQLite database & runtime uploads (store outside repo on VPS)
+/data
+/prisma/*.db
+/prisma/*.db-*
+
+# OS files
 .DS_Store
 Thumbs.db
 *.swp

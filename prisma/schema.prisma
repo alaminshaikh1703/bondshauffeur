@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("MODERATOR") // "ADMIN" | "MODERATOR"
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Booking {
+  id                 String   @id @default(cuid())
+  referenceCode      String   @unique
+  mode               String   @default("transfer") // "transfer" | "hourly"
+  bookingIntent      String   @default("quote") // "quote" | "book"
+  status             String   @default("NEW") // "NEW" | "QUOTED" | "CONFIRMED" | "COMPLETED" | "CANCELLED"
+  firstName          String
+  lastName           String
+  countryCode        String   @default("+64")
+  phone              String
+  email              String
+  serviceType        String
+  vehicleType        String
+  passengerCount     Int      @default(1)
+  pickupAddress      String
+  dropoffAddress     String
+  rideDate           String
+  rideTime           String
+  returnTrip         String   @default("no")
+  returnDate         String?
+  returnTime         String?
+  babySeat           String   @default("no")
+  specialInstruction String?
+  internalNotes      String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model Lead {
+  id            String   @id @default(cuid())
+  source        String   @default("CONCIERGE") // "CONCIERGE" | "OTHER"
+  email         String
+  phone         String?
+  message       String
+  status        String   @default("NEW") // "NEW" | "CONTACTED" | "CONVERTED" | "ARCHIVED"
+  internalNotes String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model Service {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  shortTitle    String
+  category      String   @default("transfers") // "transfers" | "concierge" | "tours" | "corporate"
+  categoryLabel String   @default("Chauffeur Transfers")
+  badge         String   @default("Signature")
+  iconName      String   @default("Plane")
+  imageUrl      String
+  subtitle      String
+  description   String
+  highlights    String   @default("[]") // JSON string array
+  vehicleTypes  String   @default("Mercedes-Benz S-Class, E-Class, V-Class")
+  popularRoutes String?
+  showOnHome    Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model HeroConfig {
+  id             String   @id @default(cuid())
+  pageKey        String   @unique // "home" | "services"
+  mediaType      String   @default("image") // "image" | "video"
+  mediaUrl       String
+  posterUrl      String?
+  headline       String
+  subheadline    String
+  overlayOpacity Int      @default(40) // 0 - 85
+  updatedAt      DateTime @updatedAt
+}
+
+model SeoConfig {
+  id              String   @id @default(cuid())
+  pageKey         String   @unique // "global" | "home" | "services"
+  metaTitle       String
+  metaDescription String
+  keywords        String?
+  canonicalUrl    String?
+  ogTitle         String?
+  ogDescription   String?
+  ogImageUrl      String?
+  noIndex         Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+model IntegrationConfig {
+  id                         String   @id @default("default")
+  googleSiteVerification     String?
+  gtmId                      String?
+  gtmEnabled                 Boolean  @default(false)
+  ga4Id                      String?
+  ga4Enabled                 Boolean  @default(false)
+  metaPixelId                String?
+  metaPixelEnabled           Boolean  @default(false)
+  facebookDomainVerification String?
+  bingVerification           String?
+  clarityId                  String?
+  clarityEnabled             Boolean  @default(false)
+  updatedAt                  DateTime @updatedAt
+}

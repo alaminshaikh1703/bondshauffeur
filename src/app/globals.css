@@ -1,7 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
-
 /* ========================================================
-   Forma DJR Local Web Font Faces (Kudanil Design System)
+   Forma DJR Local Web Font Faces
    ======================================================== */
 @font-face {
   font-family: "Forma DJR Deck";
@@ -58,11 +56,6 @@
 :root {
   --font-heading: "Forma DJR Deck", Arial, sans-serif;
   --font-body: "Forma DJR Micro", Arial, sans-serif;
-  --font-cormorant: "Forma DJR Deck", Arial, sans-serif;
-  --font-montserrat: "Forma DJR Micro", Arial, sans-serif;
-  --font-jakarta: "Forma DJR Micro", Arial, sans-serif;
-  --font-deck: "Forma DJR Deck", Arial, sans-serif;
-  --font-micro: "Forma DJR Micro", Arial, sans-serif;
   --background: #0B0E14;
   --foreground: #F8FAFC;
   --color-primary: #131922;
@@ -80,21 +73,6 @@
   --color-text-primary: #F8FAFC;
   --color-text-secondary: #94A3B8;
   --color-text-muted: #64748B;
-  
-  /* Spacing Scale */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-  --space-3xl: 64px;
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
 }
 
 html {
@@ -115,17 +93,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Global Headings use Forma DJR Deck */
 h1, h2, h3, h4, h5, h6 {
   font-family: "Forma DJR Deck", Arial, sans-serif;
   letter-spacing: -0.015em;
 }
 
-/* Premium Liquid Glass Card Container */
-.luxury-glass-card,
-.blacklane-glass-card {
+/* Liquid Glass Card Container */
+.luxury-glass-card {
   background-color: rgba(11, 14, 20, 0.94);
-  background-image: 
+  background-image:
     radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%),
     radial-gradient(circle at 80% 100%, rgba(197, 160, 89, 0.05), transparent 60%);
   backdrop-filter: blur(28px);
@@ -134,8 +110,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 16px;
 }
 
-.luxury-segmented-control,
-.blacklane-segmented-control {
+.luxury-segmented-control {
   background-color: rgba(11, 14, 20, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -144,19 +119,16 @@ h1, h2, h3, h4, h5, h6 {
   padding: 4px;
 }
 
-/* Luxury High-Contrast Underline & Outline Fields */
-.blacklane-underline-field,
 .luxury-underline-field {
   box-shadow: rgba(255, 255, 255, 0.3) 0px -1px 0px 0px inset;
   transition: box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
 }
 
-.blacklane-underline-field:focus-within,
 .luxury-underline-field:focus-within {
   box-shadow: #C5A059 0px -2px 0px 0px inset;
 }
 
-/* Hide scrollbars completely while preserving mouse wheel, trackpad and touch scroll */
+/* Hide scrollbars while preserving wheel/touch scroll */
 .scrollbar-none::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
@@ -166,34 +138,31 @@ h1, h2, h3, h4, h5, h6 {
 
 .scrollbar-none,
 .no-scrollbar {
-  -ms-overflow-style: none !important; /* IE and Edge */
-  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
 /* Sapphire Primary Action Button */
-.blacklane-btn-primary,
 .luxury-btn-primary {
   background-color: #0F63BD;
   color: #FFFFFF;
   border-radius: 999px;
-  font-family: var(--font-montserrat), Montserrat, -apple-system, sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 500;
   line-height: 24px;
   letter-spacing: 0.2px;
   box-shadow: 0 4px 14px rgba(15, 99, 189, 0.25);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, transform 0.2s ease;
   cursor: pointer;
 }
 
-.blacklane-btn-primary:hover,
 .luxury-btn-primary:hover {
   background-color: #0D529C;
   box-shadow: 0 6px 20px rgba(15, 99, 189, 0.4);
   transform: translateY(-1px);
 }
 
-.blacklane-btn-primary:active,
 .luxury-btn-primary:active {
   transform: translateY(0);
 }
@@ -203,13 +172,13 @@ h1, h2, h3, h4, h5, h6 {
   background-color: #C5A059;
   color: #0B0E14;
   border-radius: 999px;
-  font-family: var(--font-montserrat), Montserrat, -apple-system, sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 600;
   line-height: 24px;
   letter-spacing: 0.2px;
   box-shadow: 0 4px 14px rgba(197, 160, 89, 0.25);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, transform 0.2s ease;
   cursor: pointer;
 }
 
@@ -220,42 +189,37 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Outlined Glass Button */
-.blacklane-btn-outlined,
 .luxury-btn-outlined {
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: #F8FAFC;
   background-color: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(8px);
   border-radius: 999px;
-  font-family: var(--font-montserrat), Montserrat, -apple-system, sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 500;
   padding: 6px 18px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   cursor: pointer;
 }
 
-.blacklane-btn-outlined:hover,
 .luxury-btn-outlined:hover {
   background-color: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.4);
   color: #FFFFFF;
 }
 
-/* Editorial typography for luxury headings (Kudanil Forma DJR Deck) */
 .font-editorial,
 .font-serif {
-  font-family: var(--font-heading), "Forma DJR Deck", Arial, sans-serif !important;
+  font-family: var(--font-heading) !important;
   letter-spacing: -0.015em;
 }
 
-/* Visible Keyboard Focus Ring for Accessibility */
 :focus-visible {
   outline: 2px solid #C5A059;
   outline-offset: 2px;
 }
 
-/* Reduced Motion Mode */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -267,13 +231,6 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Bond Chauffeur Black Footer */
-.footer-flatline-gradient {
-  background-color: #000000 !important;
-  background-image: none !important;
-}
-
-/* Kudanil-Style Bond Chauffeur Expedition Marquee Animation */
 @keyframes continuousMarqueeDrift {
   0% {
     transform: translate3d(0, 0, 0);
@@ -283,31 +240,9 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-.expedition-marquee-anim {
-  animation: continuousMarqueeDrift 65s linear infinite;
-  will-change: transform;
-}
-
-.expedition-marquee-anim:hover {
-  animation-play-state: paused;
-}
-
 .pickup-placeholder-marquee {
   display: inline-flex;
   width: max-content;
   animation: continuousMarqueeDrift 16s linear infinite;
   will-change: transform;
 }
-
-/* Subtle Cartographic Grid Background */
-.cartographic-grid-bg {
-  background-size: 60px 60px;
-  background-image: 
-    linear-gradient(to right, rgba(0, 51, 87, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 51, 87, 0.05) 1px, transparent 1px);
-}
-
-
-
-
-

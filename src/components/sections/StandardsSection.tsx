@@ -25,9 +25,9 @@ export function StandardsSection() {
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-editorial font-normal tracking-tight text-white mb-3">
             The Bond Standard
           </h2>
-          <h3 className="text-base sm:text-xl text-[#94A3B8] font-light">
+          <p className="text-base sm:text-xl text-[#94A3B8] font-light">
             Leave the vehicle refreshed and ready for what&apos;s next.
-          </h3>
+          </p>
         </FadeIn>
 
         {/* 3 Pillars with Elevated Obsidian Cards & Gold Vector Accents */}
@@ -44,10 +44,10 @@ export function StandardsSection() {
               </svg>
             </div>
             <h4 className="text-xl font-medium text-white mb-2 group-hover:text-[#F4E8D1] transition-colors">
-              Available worldwide
+              Nationwide New Zealand coverage
             </h4>
             <p className="text-sm sm:text-base text-[#94A3B8] font-light leading-relaxed">
-              Expert vetted chauffeurs across 500+ cities in 50 countries, with specialized New Zealand concierge coverage.
+              Vetted local executive chauffeurs across Auckland, Wellington, Christchurch, Queenstown, and bespoke North &amp; South Island routes.
             </p>
           </StaggerItem>
 

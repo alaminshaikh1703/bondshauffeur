@@ -17,34 +17,35 @@ const SERVICE_CARDS: ServiceCardData[] = [
     category: "Airport Transfers",
     title: "Smooth landings, every time.",
     body: "Delayed flight? Chauffeurs track arrivals and adjust seamlessly.",
-    image: "https://static.blacklane.com/assets/_next/static/media/1.879377e626f27fdd.webp",
-    href: "/airport-transfer/",
+    image: "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=720",
+    href: "/services",
   },
   {
     category: "Hourly & Standby Hire",
     title: "Seize the day on your terms.",
     body: "Reserve a dedicated executive chauffeur from 2 to 24 hours.",
-    image: "https://static.blacklane.com/assets/_next/static/media/2.9ae17562d88c590d.webp",
-    href: "/hourly-car-service/",
+    image: "/lifestyle.webp",
+    href: "/services",
   },
   {
     category: "City-to-City Journeys",
     title: "Between cities, done better.",
-    body: "Transform long-distance travel across New Zealand into productive rest. ",
-    image: "https://static.blacklane.com/assets/_next/static/media/3.a05cc4329bbe2ee0.webp",
-    href: "/city-to-city/",
+    body: "Transform long-distance travel across New Zealand into productive rest.",
+    image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=75&w=720&auto=format&fit=crop",
+    href: "/services",
   },
   {
     category: "Enterprise Solutions",
     title: "Corporate travel, simplified.",
-    body: "A centralized executive platform for multinational companies and travel directors to book.",
-    image: "https://static.blacklane.com/assets/_next/static/media/4.13f5624e9bdcc2ee.webp",
-    href: "/business/",
+    body: "A centralized executive platform for delegations, events, and travel directors to book.",
+    image: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=75&w=720&auto=format&fit=crop",
+    href: "/services",
   },
 ];
 
-export function ServicesSection() {
+export function ServicesSection({ services }: { services?: ServiceCardData[] }) {
   const [selectedService, setSelectedService] = useState<ServiceCardData | null>(null);
+  const cards = services && services.length > 0 ? services : SERVICE_CARDS;
 
   return (
     <>
@@ -78,7 +79,7 @@ export function ServicesSection() {
 
           {/* 4-Card Luxury Responsive Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-6 lg:gap-6">
-            {SERVICE_CARDS.map((card, idx) => (
+            {cards.map((card, idx) => (
               <div
                 key={idx}
                 className="bg-[#131922]/85 hover:bg-[#1A222E] border border-white/10 hover:border-[#C5A059]/40 rounded-2xl p-4 sm:p-5 flex flex-col justify-between group transition-all duration-300 shadow-xl hover:-translate-y-1"

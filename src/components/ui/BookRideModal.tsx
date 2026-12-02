@@ -6,16 +6,12 @@ import { useLenis } from "lenis/react";
 import {
   X,
   Check,
-  Calendar,
-  Clock,
-  Sparkles,
-  ArrowRight,
-  ShieldCheck,
   RefreshCw,
   Search,
 } from "lucide-react";
 
 export interface BookRideInitialValues {
+  mode?: "transfer" | "hourly";
   pickupAddress?: string;
   dropoffAddress?: string;
   date?: string;
@@ -156,15 +152,22 @@ const SERVICES = [
   "Airport Transfer (Flight Tracked)",
   "Hourly & By-the-Hour Hire",
   "City-to-City Long Distance",
-  "Chauffeur Hailing (On Demand)",
-  "Limousine & VIP Chauffeur",
+  "Private Airport Transfers",
+  "Intercity Chauffeur Service",
+  "Lifestyle Concierge",
+  "Luxury Dining & Shopping Assistance",
+  "Elite School & Family Transfers",
+  "Private Day Tours & Scenic Expeditions",
+  "Executive & Event Chauffeur Services",
+  "Wellness & Retreat Transfers",
+  "Moments by Bond - Bespoke Delivery",
 ];
 
 const VEHICLES = [
   "Preferred Vehicle Category",
   "Executive Sedan (Mercedes-Benz S-Class, BMW 7 Series)",
   "Luxury SUV (Range Rover, Cadillac Escalade, BMW X7)",
-  "Luxury VAN (Mercedes-Benz V-Class, Luxury Sprinter)",
+  "Luxury Van (Mercedes-Benz V-Class, Luxury Sprinter)",
 ];
 
 const PASSENGER_OPTIONS = [
@@ -282,6 +285,8 @@ export function BookRideModal({
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [referenceCode, setReferenceCode] = useState<string | null>(null);
 
   // Refs for click outside
   const countryDropdownRef = useRef<HTMLDivElement>(null);
@@ -347,16 +352,17 @@ export function BookRideModal({
 
   const fullName = [firstName, lastName].filter(Boolean).join(" ");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError(null);
 
     try {
-      fetch("/api/booking", {
+      const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mode: "transfer",
+          mode: initialValues?.mode || "transfer",
           pickup_location: pickupAddress || "TBD",
           dropoff_location: dropoffAddress || "TBD",
           first_name: firstName,
@@ -377,15 +383,22 @@ export function BookRideModal({
           baby_seat: babySeat,
           booking_intent: bookingIntent,
         }),
-      }).catch(() => {});
-    } catch {
-      // ignore
-    }
+      });
 
-    setTimeout(() => {
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(data.error || "Unable to submit your booking. Please check your details.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      setReferenceCode(data.referenceCode || null);
       setIsSubmitting(false);
       setIsSuccess(true);
-    }, 700);
+    } catch {
+      setSubmitError("Network error while submitting your booking. Please try again.");
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -393,8 +406,13 @@ export function BookRideModal({
     onClose();
   };
 
+  const todayIso = new Date().toISOString().split("T")[0];
+
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Book Your Ride"
       data-lenis-prevent
       className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
     >
@@ -437,6 +455,11 @@ export function BookRideModal({
               <h3 className="text-2xl font-semibold text-gray-900 tracking-tight">
                 {bookingIntent === "book" ? "Booking Confirmed!" : "Quotation Request Received!"}
               </h3>
+              {referenceCode && (
+                <div className="inline-block mt-2 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-xs font-mono font-semibold text-gray-800">
+                  Ref: {referenceCode}
+                </div>
+              )}
               <p className="text-sm text-gray-600 max-w-md mx-auto mt-2 leading-relaxed">
                 Thank you, <span className="font-semibold text-gray-900">{fullName || "Guest"}</span>.
                 Our concierge dispatch team will confirm your details and contact you at{" "}
@@ -462,11 +485,11 @@ export function BookRideModal({
                 <span className="font-medium text-gray-900">{selectedCountry.flag} {selectedCountry.code} {phone}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-gray-500">Pick-up:</span>
+                <span className="text-gray-500">Pickup:</span>
                 <span className="font-medium text-gray-900 truncate max-w-[260px]">{pickupAddress || "Not specified"}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-gray-500">Drop Off:</span>
+                <span className="text-gray-500">Drop-off:</span>
                 <span className="font-medium text-gray-900 truncate max-w-[260px]">{dropoffAddress || "Not specified"}</span>
               </div>
               <div className="flex justify-between items-center">
@@ -495,6 +518,11 @@ export function BookRideModal({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+            {submitError && (
+              <div className="px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                {submitError}
+              </div>
+            )}
             {/* Row 1: First Name & Last Name */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
               {/* First Name */}
@@ -727,9 +755,11 @@ export function BookRideModal({
                 <input
                   type="date"
                   required
+                  min={todayIso}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   placeholder="Date"
+                  aria-label="Ride Date"
                   className="w-full px-4 py-3 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-gray-700 text-sm focus:outline-none focus:ring-1 focus:ring-gray-400 focus:bg-white transition-all"
                 />
               </div>
@@ -787,9 +817,11 @@ export function BookRideModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mt-3 pt-3 border-t border-gray-100 animate-in fade-in duration-200">
                   <input
                     type="date"
+                    min={date || todayIso}
                     value={returnDate}
                     onChange={(e) => setReturnDate(e.target.value)}
                     placeholder="Return Date"
+                    aria-label="Return Date"
                     className="w-full px-4 py-2.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-gray-700 text-sm focus:outline-none"
                   />
                   <input
@@ -809,7 +841,7 @@ export function BookRideModal({
                 rows={3}
                 value={specialInstruction}
                 onChange={(e) => setSpecialInstruction(e.target.value)}
-                placeholder="Special Instruction ( If Any )"
+                placeholder="Special Instructions (Optional)"
                 className="w-full px-4 py-3 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-gray-900 placeholder-[#9CA3AF] text-sm focus:outline-none focus:ring-1 focus:ring-gray-400 focus:bg-white transition-all resize-none"
               />
             </div>

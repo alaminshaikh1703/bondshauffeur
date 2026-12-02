@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { Users, Briefcase, Zap, Check, Sparkles, ArrowRight } from "lucide-react";
-import { useLenis } from "lenis/react";
 import { FadeIn } from "@/components/ui/FadeIn";
+import { BookRideModal } from "@/components/ui/BookRideModal";
 
 interface FleetCategory {
   id: string;
@@ -48,7 +48,7 @@ const FLEET_CATEGORIES: FleetCategory[] = [
   },
   {
     id: "luxury-van",
-    name: "Luxury VAN",
+    name: "Luxury Van",
     tagline: "Unmatched spaciousness for delegations and touring parties",
     exampleModels: "Mercedes-Benz V-Class Extra Long, Luxury Sprinter Jet-Class",
     guests: 7,
@@ -58,13 +58,19 @@ const FLEET_CATEGORIES: FleetCategory[] = [
       "Substantial luggage capacity for touring parties and families",
       "Onboard Wi-Fi, universal device chargers, and multi-zone climate control",
     ],
-    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?q=75&w=1000&auto=format&fit=crop",
   },
 ];
 
+const VEHICLE_MODAL_MAP: Record<string, string> = {
+  "executive-sedan": "Executive Sedan (Mercedes-Benz S-Class, BMW 7 Series)",
+  "luxury-suv": "Luxury SUV (Range Rover, Cadillac Escalade, BMW X7)",
+  "luxury-van": "Luxury Van (Mercedes-Benz V-Class, Luxury Sprinter)",
+};
+
 export function FleetSection() {
-  const lenis = useLenis();
   const [selectedId, setSelectedId] = useState(FLEET_CATEGORIES[0].id);
+  const [bookModalOpen, setBookModalOpen] = useState(false);
   const activeVehicle = FLEET_CATEGORIES.find((v) => v.id === selectedId) || FLEET_CATEGORIES[0];
 
   return (
@@ -155,15 +161,7 @@ export function FleetSection() {
               <div>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (lenis) {
-                      lenis.scrollTo(0, { duration: 1.1 });
-                    } else {
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }
-                    const pickupInput = document.getElementById("pickup-location-input");
-                    pickupInput?.focus({ preventScroll: true });
-                  }}
+                  onClick={() => setBookModalOpen(true)}
                   className="luxury-btn-primary w-full sm:w-auto min-h-[48px] flex items-center justify-center gap-2 px-7 py-3 text-sm font-medium hover:scale-105 active:scale-95 transition-all shadow-lg shadow-[#0F63BD]/30 cursor-pointer rounded-full"
                 >
                   <span>Book {activeVehicle.name}</span>
@@ -184,6 +182,11 @@ export function FleetSection() {
           </div>
         </FadeIn>
       </div>
+      <BookRideModal
+        isOpen={bookModalOpen}
+        onClose={() => setBookModalOpen(false)}
+        defaultVehicle={VEHICLE_MODAL_MAP[activeVehicle.id]}
+      />
     </section>
   );
 }

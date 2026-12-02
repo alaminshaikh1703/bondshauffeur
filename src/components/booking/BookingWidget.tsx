@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -203,8 +203,14 @@ export function BookingWidget() {
   const firstDayOfMonth = new Date(calYear, calMonth, 1).getDay();
   const daysInPrevMonth = new Date(calYear, calMonth, 0).getDate();
 
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const isCurrentOrPastMonth =
+    calYear < today.getFullYear() ||
+    (calYear === today.getFullYear() && calMonth <= today.getMonth());
+
   const prevMonth = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isCurrentOrPastMonth) return;
     if (calMonth === 0) {
       setCalMonth(11);
       setCalYear(calYear - 1);
@@ -283,6 +289,31 @@ export function BookingWidget() {
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
   };
+
+  const formattedDateIso = selectedDate
+    ? `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`
+    : "";
+
+  const modalInitialValues = useMemo(
+    () => ({
+      mode,
+      pickupAddress: pickup,
+      dropoffAddress:
+        mode === "hourly"
+          ? dropoff || `Hourly charter (${duration})`
+          : dropoff,
+      date: formattedDateIso,
+      time: pickupTime,
+      service:
+        mode === "hourly"
+          ? "Hourly & By-the-Hour Hire"
+          : pickup.toLowerCase().includes("airport") || dropoff.toLowerCase().includes("airport")
+          ? "Airport Transfer (Flight Tracked)"
+          : "City-to-City Long Distance",
+      specialInstruction: mode === "hourly" ? `Hourly charter duration: ${duration}` : "",
+    }),
+    [mode, pickup, dropoff, duration, formattedDateIso, pickupTime]
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -725,7 +756,8 @@ export function BookingWidget() {
                         <button
                           type="button"
                           onClick={prevMonth}
-                          className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer transition-colors"
+                          disabled={isCurrentOrPastMonth}
+                          className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                           aria-label="Previous month"
                         >
                           <ChevronLeft className="w-4 h-4" />
@@ -769,6 +801,8 @@ export function BookingWidget() {
 
                       {Array.from({ length: daysInMonth }).map((_, i) => {
                         const dayNumber = i + 1;
+                        const cellDate = new Date(calYear, calMonth, dayNumber);
+                        const isPastDay = cellDate < todayStart;
                         const isSelected =
                           selectedDate.getDate() === dayNumber &&
                           selectedDate.getMonth() === calMonth &&
@@ -778,11 +812,14 @@ export function BookingWidget() {
                           <button
                             key={`day-${dayNumber}`}
                             type="button"
+                            disabled={isPastDay}
                             onClick={() => handleSelectDay(dayNumber)}
-                            className={`h-9 sm:h-8 rounded-lg text-xs font-medium flex items-center justify-center transition-all cursor-pointer ${
-                              isSelected
-                                ? "bg-[#0F63BD] text-white font-semibold shadow-md shadow-[#0F63BD]/30 border border-[#0F63BD]"
-                                : "text-white hover:bg-white/10 border border-transparent"
+                            className={`h-9 sm:h-8 rounded-lg text-xs font-medium flex items-center justify-center transition-all ${
+                              isPastDay
+                                ? "text-white/20 cursor-not-allowed border border-transparent"
+                                : isSelected
+                                ? "bg-[#0F63BD] text-white font-semibold shadow-md shadow-[#0F63BD]/30 border border-[#0F63BD] cursor-pointer"
+                                : "text-white hover:bg-white/10 border border-transparent cursor-pointer"
                             }`}
                           >
                             {dayNumber}
@@ -832,7 +869,7 @@ export function BookingWidget() {
                 {timeOpen && (
                   <div
                     data-lenis-prevent
-                    className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-56 bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[260px] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
+                    className="absolute left-0 right-0 bottom-[calc(100%+8px)] sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-56 bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[260px] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
                   >
                     <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">
@@ -891,7 +928,6 @@ export function BookingWidget() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  data-cy="search-button"
                   className="luxury-btn-primary w-full h-[46px] min-h-[46px] sm:h-[48px] px-5 rounded-xl font-medium text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#0F63BD]/35 hover:shadow-[#0F63BD]/50 active:scale-[0.98] disabled:opacity-75 cursor-pointer whitespace-nowrap"
                 >
                   {isLoading ? (
@@ -913,24 +949,7 @@ export function BookingWidget() {
       <BookRideModal
         isOpen={bookModalOpen}
         onClose={() => setBookModalOpen(false)}
-        initialValues={{
-          pickupAddress: pickup,
-          dropoffAddress:
-            mode === "hourly"
-              ? (dropoff || `Hourly charter (${duration})`)
-              : dropoff,
-          date: selectedDate
-            ? `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`
-            : "",
-          time: pickupTime,
-          service:
-            mode === "hourly"
-              ? "Hourly & By-the-Hour Hire"
-              : (pickup.toLowerCase().includes("airport") || dropoff.toLowerCase().includes("airport"))
-              ? "Airport Transfer (Flight Tracked)"
-              : "Airport Transfer (Flight Tracked)",
-          specialInstruction: mode === "hourly" ? `Hourly charter duration: ${duration}` : "",
-        }}
+        initialValues={modalInitialValues}
       />
     </>
   );

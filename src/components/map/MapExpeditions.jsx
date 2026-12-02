@@ -97,7 +97,7 @@ export default function MapExpeditions({ className = "" }) {
             href={getEscapeDestinationUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="border border-persian/40 bg-white/40 px-6 py-3 rounded-[4px] text-xs tracking-widest uppercase mt-8 text-persian hover:bg-persian hover:text-light transition-all duration-[650ms] ease-kudanil font-semibold"
+            className="border border-persian/40 bg-white/40 px-6 py-3 rounded-[4px] text-xs tracking-widest uppercase mt-8 text-persian hover:bg-persian hover:text-light transition-all duration-[650ms] ease-editorial font-semibold"
           >
             {expeditionsHeader.buttonText || 'EXPLORE OUR DESTINATIONS'}
           </a>

@@ -72,9 +72,11 @@ export default function NewZealandMap({ activeRegionId, onSelectRegion, onHoverR
     <div className="relative w-full max-w-[920px] aspect-[3/2] mx-auto my-2 md:my-4 flex items-center justify-center select-none">
       {/* Custom South Island Topographic Map Artwork */}
       <img
-        src="/South%20Island%20map.png"
+        src="/south-island-map.png"
         alt="South Island New Zealand Topographic Map"
         draggable={false}
+        loading="lazy"
+        decoding="async"
         className="w-full h-full object-contain pointer-events-none select-none transition-opacity duration-500"
       />
 
@@ -83,8 +85,10 @@ export default function NewZealandMap({ activeRegionId, onSelectRegion, onHoverR
         const active = activeRegionId === pin.id;
 
         return (
-          <div
+          <button
             key={pin.id}
+            type="button"
+            aria-label={`Select ${pin.title} — ${pin.sub}`}
             style={{ top: pin.top, left: pin.left }}
             onClick={(e) => {
               e.stopPropagation();
@@ -92,13 +96,15 @@ export default function NewZealandMap({ activeRegionId, onSelectRegion, onHoverR
             }}
             onMouseEnter={() => onHoverRegion(pin.id)}
             onMouseLeave={() => onHoverRegion(null)}
-            className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-30 p-2"
+            onFocus={() => onHoverRegion(pin.id)}
+            onBlur={() => onHoverRegion(null)}
+            className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-30 p-2 bg-transparent border-0"
           >
             {active && (
               <span className="absolute inset-0 rounded-full bg-[#D4AF37]/45 animate-ping pointer-events-none" />
             )}
-            <div
-              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full transition-all duration-300 border-2 ${
+            <span
+              className={`block w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full transition-all duration-300 border-2 ${
                 active
                   ? 'bg-[#D4AF37] border-white shadow-[0_0_20px_rgba(212,175,55,0.9)] scale-125'
                   : 'bg-white border-[#04182B]/70 shadow-[0_0_12px_rgba(255,255,255,0.75)] hover:bg-[#D4AF37] hover:border-white hover:scale-125'
@@ -106,19 +112,19 @@ export default function NewZealandMap({ activeRegionId, onSelectRegion, onHoverR
             />
 
             {/* Location Name Tooltip on Hover / Active */}
-            <div
-              className={`absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#04182B]/95 backdrop-blur-md text-white px-3 py-1.5 rounded-[4px] shadow-2xl pointer-events-none transition-all duration-200 border border-white/20 z-40 ${
+            <span
+              className={`block absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#04182B]/95 backdrop-blur-md text-white px-3 py-1.5 rounded-[4px] shadow-2xl pointer-events-none transition-all duration-200 border border-white/20 z-40 ${
                 active
                   ? 'opacity-100 translate-y-0 scale-100'
                   : 'opacity-0 translate-y-1 scale-95'
               }`}
             >
-              <div className="text-xs font-medium tracking-wide">{pin.title}</div>
-              <div className="text-[9px] text-[#D4AF37] tracking-wider font-light mt-0.5">
+              <span className="block text-xs font-medium tracking-wide">{pin.title}</span>
+              <span className="block text-[9px] text-[#D4AF37] tracking-wider font-light mt-0.5">
                 {pin.sub}
-              </div>
-            </div>
-          </div>
+              </span>
+            </span>
+          </button>
         );
       })}
     </div>

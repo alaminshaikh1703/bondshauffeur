@@ -11,7 +11,7 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'static.blacklane.com',
+        hostname: 'images.pexels.com',
       },
     ],
   },

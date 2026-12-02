@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import { ArrowRight, PhoneCall } from "lucide-react";
-import { ESCAPE_SITE_URL, getEscapeDestinationUrl } from "@/config/site";
+import { ESCAPE_SITE_URL, SITE_CONTACT, getEscapeDestinationUrl } from "@/config/site";
 import { BookRideModal } from "@/components/ui/BookRideModal";
 
 interface ForecastDay {
@@ -271,7 +271,7 @@ export function Footer() {
                   <ul className="space-y-1.5">
                     <li>
                       <Link
-                        href="/chauffeur-service/"
+                        href="/services"
                         className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
                       >
                         Chauffeur Service
@@ -279,7 +279,7 @@ export function Footer() {
                     </li>
                     <li>
                       <Link
-                        href="/airport-transfer/"
+                        href="/services"
                         className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
                       >
                         Airport Transfers
@@ -287,7 +287,7 @@ export function Footer() {
                     </li>
                     <li>
                       <Link
-                        href="/city-to-city/"
+                        href="/services"
                         className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
                       >
                         City-to-City Long Distance
@@ -295,7 +295,7 @@ export function Footer() {
                     </li>
                     <li>
                       <Link
-                        href="/car-service/"
+                        href="/services"
                         className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
                       >
                         Hourly As-Directed Charter
@@ -351,11 +351,11 @@ export function Footer() {
                   <span>DIRECT 24/7 CONCIERGE HOTLINE</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-white/95">
-                  <a href="tel:+6434428888" className="hover:text-white font-mono">
-                    +64 (03) 442 8888 (South Island)
+                  <a href={SITE_CONTACT.phoneHref} className="hover:text-white font-mono">
+                    {SITE_CONTACT.phoneDisplay} (New Zealand)
                   </a>
-                  <a href="mailto:dispatch@bondchauffeur.co.nz" className="hover:text-white">
-                    dispatch@bondchauffeur.co.nz
+                  <a href={SITE_CONTACT.emailHref} className="hover:text-white">
+                    {SITE_CONTACT.email}
                   </a>
                 </div>
               </div>
@@ -432,12 +432,12 @@ export function Footer() {
         >
           {/* Top-Right Pill Buttons */}
           <div className="flex items-center justify-end gap-2">
-            <a
-              href="#contact"
+            <Link
+              href="/services"
               className="px-4 py-1.5 rounded-full bg-white border border-[#E2DDD3] text-[11px] text-[#5C544C] hover:border-[#5C544C] transition-colors whitespace-nowrap"
             >
-              bond&apos;s letters
-            </a>
+              our services
+            </Link>
             <button
               type="button"
               onClick={() => setBookModalOpen(true)}
@@ -568,8 +568,8 @@ export function Footer() {
                     aria-label={`Forecast at ${slice.time}`}
                     className="flex flex-col items-center space-y-2.5 group cursor-pointer focus:outline-none"
                   >
-                    <div
-                      className={`transition-colors ${
+                    <span
+                      className={`block transition-colors ${
                         isSelected ? "text-[#5C544C]" : "text-[#9C948A] group-hover:text-[#5C544C]"
                       }`}
                     >
@@ -601,7 +601,7 @@ export function Footer() {
                           <path d="M16 18H8a4 4 0 0 1-.8-7.9 5 5 0 0 1 9.6 1.9A3 3 0 0 1 16 18Z" />
                         </svg>
                       )}
-                    </div>
+                    </span>
 
                     <span
                       className={`h-3.5 flex items-center justify-center transition-opacity ${
