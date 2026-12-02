@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useLenis } from 'lenis/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { expeditionsHeader, expeditionsData } from '@/data/mapData';
@@ -14,6 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
 const INITIAL_VISIBLE_COUNT = 4;
 
 export default function MapExpeditions({ className = "" }) {
+  const lenis = useLenis();
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [hoveredRegion, setHoveredRegion] = useState(null);
   const [showAll, setShowAll] = useState(false);
@@ -44,12 +46,21 @@ export default function MapExpeditions({ className = "" }) {
       setShowAll(true);
     }
 
-    requestAnimationFrame(() => {
+    const scrollToTarget = () => {
       const targetEl = cardElementRefs.current[id] || cardsRef.current;
-      if (targetEl) {
+      if (!targetEl) return;
+      if (lenis) {
+        lenis.scrollTo(targetEl, { offset: -120, duration: 1.0 });
+      } else {
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-    });
+    };
+
+    if (needsExpand) {
+      requestAnimationFrame(() => requestAnimationFrame(scrollToTarget));
+    } else {
+      requestAnimationFrame(scrollToTarget);
+    }
   };
 
   const handleCardClick = (card) => {

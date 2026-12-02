@@ -15,10 +15,10 @@ export function SanctuarySection() {
           <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
           <span>The Considered Cabin</span>
         </div>
-        <h2 className="sanctuary-title text-3xl sm:text-5xl md:text-6xl font-editorial font-normal tracking-tight text-white mb-2 drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)] will-change-[opacity,transform,filter]">
+        <h2 className="sanctuary-title text-3xl sm:text-5xl md:text-6xl font-editorial font-normal tracking-tight text-white mb-2 drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
           Step in. Breathe out.
         </h2>
-        <p className="sanctuary-subtitle text-xs sm:text-base md:text-lg text-white/90 font-light max-w-xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] will-change-[opacity,transform,filter]">
+        <p className="sanctuary-subtitle text-xs sm:text-base md:text-lg text-white/90 font-light max-w-xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
           Thoughtful details and discreet service transform every journey into your personal sanctuary.
         </p>
       </div>
@@ -33,7 +33,7 @@ export function SanctuarySection() {
             src="/pic 123/tuch.webp"
             alt="Recharge your batteries - Universal charging and calm cabin"
             className="w-full h-full object-cover object-center"
-            loading="lazy"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/50 pointer-events-none" />
 
@@ -63,7 +63,7 @@ export function SanctuarySection() {
             src="/pic 123/woman.jpg"
             alt="You set the tone - Personalized climate and audio preferences"
             className="w-full h-full object-cover object-center"
-            loading="lazy"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/50 pointer-events-none" />
 

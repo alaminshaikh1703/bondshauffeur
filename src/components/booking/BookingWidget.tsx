@@ -307,25 +307,43 @@ export function BookingWidget() {
                   </label>
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-[#C5A059] shrink-0" />
-                    <input
-                      id="pickup-location-input"
-                      type="text"
-                      value={pickup}
-                      onChange={(e) => {
-                        setPickup(e.target.value);
-                        if (!pickupOpen) setPickupOpen(true);
-                      }}
-                      onFocus={() => {
-                        setPickupOpen(true);
-                        setDropoffOpen(false);
-                        setDurationOpen(false);
-                        setCalendarOpen(false);
-                        setTimeOpen(false);
-                      }}
-                      placeholder="Airport, hotel, or address..."
-                      className="w-full bg-transparent text-white placeholder-white/45 text-sm sm:text-base leading-6 focus:outline-none"
-                      autoComplete="off"
-                    />
+                    <div className="relative flex-1 min-w-0 overflow-hidden">
+                      {!pickup && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none select-none absolute inset-0 flex items-center overflow-hidden [mask-image:linear-gradient(to_right,black_0%,black_85%,transparent_100%)]"
+                        >
+                          <div className="pickup-placeholder-marquee text-white/45 text-sm sm:text-base leading-6 whitespace-nowrap">
+                            <span className="pr-4">
+                              Christchurch • Queenstown • Airport • Akaroa • Lake Tekapo •
+                            </span>
+                            <span className="pr-4">
+                              Christchurch • Queenstown • Airport • Akaroa • Lake Tekapo •
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                      <input
+                        id="pickup-location-input"
+                        type="text"
+                        value={pickup}
+                        onChange={(e) => {
+                          setPickup(e.target.value);
+                          if (!pickupOpen) setPickupOpen(true);
+                        }}
+                        onFocus={() => {
+                          setPickupOpen(true);
+                          setDropoffOpen(false);
+                          setDurationOpen(false);
+                          setCalendarOpen(false);
+                          setTimeOpen(false);
+                        }}
+                        placeholder=""
+                        aria-label="Pickup location (Christchurch, Queenstown, Airport, Akaroa, Lake Tekapo)"
+                        className="relative z-10 w-full bg-transparent text-white text-sm sm:text-base leading-6 focus:outline-none"
+                        autoComplete="off"
+                      />
+                    </div>
                   </div>
                 </div>
 

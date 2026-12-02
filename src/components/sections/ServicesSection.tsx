@@ -63,7 +63,7 @@ export function ServicesSection() {
 
         <div className="max-w-7xl mx-auto">
           {/* Headline Block */}
-          <div className="text-center mx-auto max-w-3xl mb-14 sm:mb-18">
+          <div className="services-heading-block text-center mx-auto max-w-3xl mb-14 sm:mb-18">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#C5A059] mb-4">
               <Sparkles className="w-3.5 h-3.5" />
               <span>The Bond Experience</span>

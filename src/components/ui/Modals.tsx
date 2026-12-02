@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useLenis } from "lenis/react";
 import {
   X,
   Check,
@@ -22,6 +23,7 @@ interface ModalProps {
 }
 
 export function BaseModal({ isOpen, onClose, title, children }: ModalProps) {
+  const lenis = useLenis();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -30,14 +32,21 @@ export function BaseModal({ isOpen, onClose, title, children }: ModalProps) {
 
   useEffect(() => {
     if (!isOpen) return;
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      document.body.style.overflow = "";
+      lenis?.start();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose, lenis]);
 
   if (!isOpen || !mounted) return null;
 
@@ -381,6 +390,7 @@ export function ServiceDetailModal({
     image: string;
   } | null;
 }) {
+  const lenis = useLenis();
   if (!service) return null;
 
   return (
@@ -404,10 +414,18 @@ export function ServiceDetailModal({
           type="button"
           onClick={() => {
             onClose();
-            const widget = document.getElementById("booking-form");
-            widget?.scrollIntoView({ behavior: "smooth" });
+            setTimeout(() => {
+              const widget = document.getElementById("booking-form");
+              if (widget) {
+                if (lenis) {
+                  lenis.scrollTo(widget, { offset: -96, duration: 1.1 });
+                } else {
+                  widget.scrollIntoView({ behavior: "smooth" });
+                }
+              }
+            }, 80);
           }}
-          className="w-full py-3 rounded-full bg-[#3E1DD1] hover:bg-[#4d2ce0] text-white font-medium text-sm transition-all cursor-pointer"
+          className="w-full py-3 rounded-full bg-[#0F63BD] hover:bg-[#0D529C] text-white font-medium text-sm transition-all cursor-pointer"
         >
           Book this service
         </button>

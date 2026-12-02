@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Users, Briefcase, Zap, Check, Sparkles, ArrowRight } from "lucide-react";
+import { useLenis } from "lenis/react";
 import { FadeIn } from "@/components/ui/FadeIn";
 
 interface FleetCategory {
@@ -62,6 +63,7 @@ const FLEET_CATEGORIES: FleetCategory[] = [
 ];
 
 export function FleetSection() {
+  const lenis = useLenis();
   const [selectedId, setSelectedId] = useState(FLEET_CATEGORIES[0].id);
   const activeVehicle = FLEET_CATEGORIES.find((v) => v.id === selectedId) || FLEET_CATEGORIES[0];
 
@@ -154,9 +156,13 @@ export function FleetSection() {
                 <button
                   type="button"
                   onClick={() => {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    if (lenis) {
+                      lenis.scrollTo(0, { duration: 1.1 });
+                    } else {
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
                     const pickupInput = document.getElementById("pickup-location-input");
-                    pickupInput?.focus();
+                    pickupInput?.focus({ preventScroll: true });
                   }}
                   className="luxury-btn-primary w-full sm:w-auto min-h-[48px] flex items-center justify-center gap-2 px-7 py-3 text-sm font-medium hover:scale-105 active:scale-95 transition-all shadow-lg shadow-[#0F63BD]/30 cursor-pointer rounded-full"
                 >

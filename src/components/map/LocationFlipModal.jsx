@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, ArrowUpRight } from 'lucide-react';
+import { useLenis } from 'lenis/react';
 
 const SLIDE_EASE = [0.22, 1, 0.36, 1];
 const SLIDE_DURATION_S = 0.72;
@@ -10,6 +11,7 @@ const LOOP_FIRST_SLIDE_MS = 2720;    // 0.72s smooth glide + 2.0s full stay on f
 const OTHER_SLIDE_MS = 1820;         // 0.72s smooth glide + 1.1s calm viewing pause
 
 export default function LocationFlipModal({ location, onClose, escapeUrl = '' }) {
+  const lenis = useLenis();
   const images =
     location?.gallery && location.gallery.length > 0
       ? location.gallery
@@ -145,9 +147,7 @@ export default function LocationFlipModal({ location, onClose, escapeUrl = '' })
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    if (typeof window !== 'undefined' && window.__lenis) {
-      window.__lenis.stop();
-    }
+    lenis?.stop();
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -158,12 +158,10 @@ export default function LocationFlipModal({ location, onClose, escapeUrl = '' })
 
     return () => {
       document.body.style.overflow = prevOverflow;
-      if (typeof window !== 'undefined' && window.__lenis) {
-        window.__lenis.start();
-      }
+      lenis?.start();
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [location, onClose, paginate]);
+  }, [location, onClose, paginate, lenis]);
 
   // Pointer swipe support
   const handlePointerDown = (e) => {
@@ -203,6 +201,7 @@ export default function LocationFlipModal({ location, onClose, escapeUrl = '' })
           role="dialog"
           aria-modal="true"
           aria-label={location.title}
+          data-lenis-prevent
           className="fixed inset-0 z-[120] flex items-center justify-center bg-[#04101D]/80 backdrop-blur-md p-3 sm:p-6 md:p-10"
           style={{ perspective: '1600px' }}
         >

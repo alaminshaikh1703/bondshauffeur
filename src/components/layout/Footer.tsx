@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import { ArrowRight, Check, PhoneCall } from "lucide-react";
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
+import { ArrowRight, PhoneCall } from "lucide-react";
 import { ESCAPE_SITE_URL, getEscapeDestinationUrl } from "@/config/site";
+import { BookRideModal } from "@/components/ui/BookRideModal";
 
 interface ForecastDay {
   label: string;
@@ -103,9 +104,9 @@ const TIMELINE_SLICES = [
 
 export function Footer() {
   const footerRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(false);
-  const [emailInput, setEmailInput] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const [bookModalOpen, setBookModalOpen] = useState(false);
   const [activeDayIdx, setActiveDayIdx] = useState(0);
   const [activeHourIdx, setActiveHourIdx] = useState(7); // default 21:00
   const [liveTemp, setLiveTemp] = useState<string>("12°");
@@ -181,15 +182,6 @@ export function Footer() {
   const rightPanelX = useTransform(smoothProgress, [0, 1], ["100%", "0%"]);
   const bgPanX = useTransform(smoothProgress, [0, 1], ["0%", "-14%"]);
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (emailInput.trim()) {
-      setSubscribed(true);
-      setEmailInput("");
-      setTimeout(() => setSubscribed(false), 4000);
-    }
-  };
-
   const activeForecast = FORECAST_DAYS[activeDayIdx] || FORECAST_DAYS[0];
   const displayedTemp = activeDayIdx === 0 ? liveTemp : activeForecast.temp;
 
@@ -206,12 +198,14 @@ export function Footer() {
         {/* ============================================================== */}
         <div className="relative lg:absolute lg:inset-0 w-full min-h-[640px] lg:min-h-0 lg:h-full overflow-hidden">
           <motion.div
-            style={isDesktop ? { x: bgPanX } : undefined}
+            style={isDesktop && !prefersReducedMotion ? { x: bgPanX } : undefined}
             className="absolute inset-y-0 left-0 w-full lg:w-[118%] h-full will-change-transform"
           >
             <img
               src="/travel8.jpg"
               alt="Bond Chauffeur South Island Coastline"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover object-center pointer-events-none select-none"
             />
           </motion.div>
@@ -241,42 +235,28 @@ export function Footer() {
                 </span>
               </Link>
 
-              {/* PRIVATE DISPATCH */}
-              <div className="space-y-2 pt-1">
-                <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-white/90">
-                  PRIVATE DISPATCH
+              {/* PRIVATE RESERVATIONS CTA */}
+              <div className="space-y-2.5 pt-1">
+                <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-[#E8C882]">
+                  PRIVATE RESERVATIONS
                 </span>
                 <h3 className="text-xl sm:text-2xl xl:text-[28px] font-serif text-white font-normal leading-snug">
-                  The Bond Journal
+                  Your Chauffeur Awaits.
                 </h3>
                 <p className="text-xs sm:text-sm text-white/90 font-light max-w-lg leading-relaxed">
-                  Receive confidential briefings, flight route updates, and regional expedition previews directly to your inbox.
+                  Step off the plane into quiet luxury. Lock in your fixed-rate executive transfer or bespoke New Zealand journey in under 60 seconds.
                 </p>
 
-                <form onSubmit={handleSubscribe} className="pt-2.5 max-w-md">
-                  <div className="flex flex-col sm:flex-row items-stretch gap-2.5">
-                    <input
-                      type="email"
-                      value={emailInput}
-                      onChange={(e) => setEmailInput(e.target.value)}
-                      placeholder="Enter your confidential email"
-                      required
-                      className="flex-1 bg-white/15 backdrop-blur-md border border-white/40 rounded-none px-4 py-3 text-sm text-white placeholder:text-white/80 focus:outline-none focus:border-white transition-colors"
-                    />
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-2 bg-[#FDFAF5] hover:bg-white text-black font-medium text-xs tracking-wider uppercase px-6 py-3 rounded-none transition-all hover:scale-[1.01] active:scale-[0.99] shrink-0 [text-shadow:none]"
-                    >
-                      <span>{subscribed ? "Subscribed" : "JOIN DISPATCH"}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                  {subscribed && (
-                    <p className="text-xs text-emerald-200 flex items-center gap-1.5 mt-2 animate-fadeIn">
-                      <Check className="w-3.5 h-3.5" /> Thank you. Your dispatch subscription is confirmed.
-                    </p>
-                  )}
-                </form>
+                <div className="pt-2.5 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setBookModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-2.5 bg-[#FDFAF5] hover:bg-white text-black font-semibold text-xs tracking-[0.14em] uppercase px-7 py-3.5 rounded-none transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer shadow-lg shadow-black/25 [text-shadow:none]"
+                  >
+                    <span>Reserve Your Chauffeur</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -365,7 +345,7 @@ export function Footer() {
               </div>
 
               {/* DIRECT 24/7 CONCIERGE HOTLINE */}
-              <div className="p-3.5 sm:p-4 rounded-none bg-white/10 border border-white/35 backdrop-blur-md max-w-lg">
+              <div className="p-3.5 sm:p-4 rounded-none bg-black/45 border border-white/35 max-w-lg">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white mb-1.5">
                   <PhoneCall className="w-3.5 h-3.5 text-[#E8C882]" />
                   <span>DIRECT 24/7 CONCIERGE HOTLINE</span>
@@ -447,7 +427,7 @@ export function Footer() {
         {/* Exact Reference Calendar & Weather Panel (No Partner Logos)    */}
         {/* ============================================================== */}
         <motion.div
-          style={isDesktop ? { x: rightPanelX } : undefined}
+          style={isDesktop && !prefersReducedMotion ? { x: rightPanelX } : undefined}
           className="relative lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 z-20 bg-[#F4F1EA] text-[#5C544C] p-6 sm:p-10 lg:py-10 lg:px-12 xl:py-14 xl:px-16 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#DFD9CE] will-change-transform"
         >
           {/* Top-Right Pill Buttons */}
@@ -458,24 +438,31 @@ export function Footer() {
             >
               bond&apos;s letters
             </a>
-            <a
-              href="#contact"
-              className="px-4 py-1.5 rounded-full bg-[#8D857B] hover:bg-[#5C544C] text-white text-[11px] font-medium transition-colors whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => setBookModalOpen(true)}
+              className="px-4 py-1.5 rounded-full bg-[#8D857B] hover:bg-[#5C544C] text-white text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer"
             >
               book now
-            </a>
+            </button>
           </div>
 
-          {/* Center-Top: Giant Year + Stacked Date */}
-          <div className="flex items-center justify-center gap-6 sm:gap-8 py-6 lg:py-4">
-            <span className="text-6xl sm:text-7xl xl:text-[92px] font-light text-[#6B6259] tracking-tight leading-none select-none">
-              {dateInfo.year}
+          {/* Center-Top: Location Label + Giant Year + Stacked Date */}
+          <div className="flex flex-col items-center justify-center py-6 lg:py-4 gap-2.5">
+            <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.28em] text-[#857D73]">
+              New Zealand
             </span>
 
-            <div className="flex flex-col text-[#6B6259] text-base sm:text-lg xl:text-xl font-light leading-snug">
-              <span className="text-sm sm:text-base text-[#7D756C]">{dateInfo.weekday}</span>
-              <span>{dateInfo.dayOrdinal}</span>
-              <span>{dateInfo.month}</span>
+            <div className="flex items-center justify-center gap-6 sm:gap-8">
+              <span className="text-6xl sm:text-7xl xl:text-[92px] font-light text-[#6B6259] tracking-tight leading-none select-none">
+                {dateInfo.year}
+              </span>
+
+              <div className="flex flex-col text-[#6B6259] text-base sm:text-lg xl:text-xl font-light leading-snug">
+                <span className="text-sm sm:text-base text-[#7D756C]">{dateInfo.weekday}</span>
+                <span>{dateInfo.dayOrdinal}</span>
+                <span>{dateInfo.month}</span>
+              </div>
             </div>
           </div>
 
@@ -639,6 +626,11 @@ export function Footer() {
           </div>
         </motion.div>
       </div>
+
+      <BookRideModal
+        isOpen={bookModalOpen}
+        onClose={() => setBookModalOpen(false)}
+      />
     </footer>
   );
 }

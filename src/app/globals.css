@@ -1,27 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
-/* Lenis Recommended Infinite / Smooth Scroll Styles */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
 /* ========================================================
    Forma DJR Local Web Font Faces (Kudanil Design System)
    ======================================================== */
@@ -121,6 +99,7 @@ html.lenis body {
 
 html {
   font-size: 18px;
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -288,25 +267,6 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Lenis Smooth Scrolling Styles */
-html.lenis, html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
-}
-
-
-
 /* Bond Chauffeur Black Footer */
 .footer-flatline-gradient {
   background-color: #000000 !important;
@@ -330,6 +290,13 @@ html.lenis, html.lenis body {
 
 .expedition-marquee-anim:hover {
   animation-play-state: paused;
+}
+
+.pickup-placeholder-marquee {
+  display: inline-flex;
+  width: max-content;
+  animation: continuousMarqueeDrift 16s linear infinite;
+  will-change: transform;
 }
 
 /* Subtle Cartographic Grid Background */

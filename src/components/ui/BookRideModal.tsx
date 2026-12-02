@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useLenis } from "lenis/react";
 import {
   X,
   Check,
@@ -189,6 +190,7 @@ export function BookRideModal({
   defaultSpecialInstruction,
   initialValues,
 }: BookRideModalProps) {
+  const lenis = useLenis();
   const [mounted, setMounted] = useState(false);
 
   // Form Fields - First & Last name as requested
@@ -307,28 +309,29 @@ export function BookRideModal({
     };
   }, [isCountryDropdownOpen]);
 
-  // Lock body scroll when modal is open
+  // Lock body & Lenis scroll when modal is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          if (isCountryDropdownOpen) {
-            setIsCountryDropdownOpen(false);
-          } else {
-            onClose();
-          }
+    if (!isOpen) return;
+
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (isCountryDropdownOpen) {
+          setIsCountryDropdownOpen(false);
+        } else {
+          onClose();
         }
-      };
-      window.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.body.style.overflow = "";
-        window.removeEventListener("keydown", handleKeyDown);
-      };
-    } else {
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
       document.body.style.overflow = "";
-    }
-  }, [isOpen, onClose, isCountryDropdownOpen]);
+      lenis?.start();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose, isCountryDropdownOpen, lenis]);
 
   if (!isOpen || !mounted) return null;
 

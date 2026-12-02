@@ -28,13 +28,11 @@ import {
   Gift,
   Gem,
 } from "lucide-react";
-import { Preloader } from "@/components/Preloader";
-import { ScrollEffects } from "@/components/ScrollEffects";
+import { useLenis } from "lenis/react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FadeIn } from "@/components/ui/FadeIn";
-import { BookRideModal, SignInModal } from "@/components/ui/Modals";
-import { COUNTRIES } from "@/components/ui/BookRideModal";
+import { BookRideModal } from "@/components/ui/BookRideModal";
 
 interface ServiceItem {
   id: string;
@@ -61,7 +59,7 @@ const SIGNATURE_SERVICES: ServiceItem[] = [
     categoryLabel: "Chauffeur Transfers",
     badge: "Flight Tracked",
     icon: Plane,
-    image: "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?_gl=1*170mo7m*_ga*MTQ1NTIwMjIzNi4xNzkzNzgxNzc2*_ga_8JE65Q40S6*czE3OTM4ODEzNjIkbzMkZzEkdDE3OTM4ODE2NzckajYwJGwwJGgw",
+    image: "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=800",
     subtitle: "Begin and end your travels effortlessly across Auckland, Queenstown, Christchurch, and Wellington.",
     description: "From the moment you touch down to your final destination, we offer a discreet, punctual, and calming arrival experience. Our chauffeurs monitor live flight arrivals, automatically adjust for delays, and greet you inside the terminal with personalized meet-and-greet service and 60 minutes of complimentary wait time.",
     highlights: [
@@ -81,7 +79,7 @@ const SIGNATURE_SERVICES: ServiceItem[] = [
     categoryLabel: "Chauffeur Transfers",
     badge: "Fixed All-Inclusive",
     icon: Navigation,
-    image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=75&w=720&auto=format&fit=crop",
     subtitle: "Travel with ease and luxury between cities. Experience the freedom of the open road.",
     description: "Bypass the congestion, security lines, and stress of regional airports. Experience seamless city-to-city travel across New Zealand’s North and South Islands in quiet Mercedes luxury. Work undisturbed with onboard Wi-Fi, relax with ergonomic seating, and arrive refreshed and prepared.",
     highlights: [
@@ -121,7 +119,7 @@ const SIGNATURE_SERVICES: ServiceItem[] = [
     categoryLabel: "Lifestyle & Concierge",
     badge: "Curbside Standby",
     icon: ShoppingBag,
-    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?q=75&w=720&auto=format&fit=crop",
     subtitle: "Effortless luxury with your dedicated chauffeur on standby at premier destinations.",
     description: "Enjoy stress-free luxury with a dedicated chauffeur at your beck and call. Whether visiting high-end fashion boutiques on Queen Street and Commercial Bay, artisan craft studios, or Michelin-caliber culinary destinations, your vehicle is always curbside, luggage is securely stored, and your day flows without friction.",
     highlights: [
@@ -141,7 +139,7 @@ const SIGNATURE_SERVICES: ServiceItem[] = [
     categoryLabel: "Family & Executive",
     badge: "Police Vetted",
     icon: ShieldCheck,
-    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=75&w=720&auto=format&fit=crop",
     subtitle: "Discreet. Reliable. Reassuring. For families who expect the highest standards of safety.",
     description: "Designed for executives, diplomats, and high-profile families who require uncompromising reliability and security. Bond Chauffeur provides safe, discreet school and extracurricular transfers for children, backed by strictly vetted, police-checked chauffeurs and live trip updates for parents.",
     highlights: [
@@ -161,7 +159,7 @@ const SIGNATURE_SERVICES: ServiceItem[] = [
     categoryLabel: "Bespoke Tours",
     badge: "Custom Itinerary",
     icon: Mountain,
-    image: "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?q=75&w=720&auto=format&fit=crop",
     subtitle: "Explore the North and South Island in your own way, through a bespoke lens.",
     description: "Discover New Zealand's dramatic landscapes without tour groups or rigid schedules. From the alpine fjords of Milford Sound and turquoise waters of Lake Tekapo to the French heritage of Akaroa and geothermal geysers of Te Puia, every itinerary is tailored around your desires.",
     highlights: [
@@ -181,7 +179,7 @@ const SIGNATURE_SERVICES: ServiceItem[] = [
     categoryLabel: "Corporate & Events",
     badge: "Dedicated Dispatch",
     icon: Briefcase,
-    image: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=75&w=720&auto=format&fit=crop",
     subtitle: "Professional, comfortable transport for business summits, red carpet galas, and VIP events.",
     description: "Deliver flawless first impressions for your corporate delegations, board meetings, and high-stakes events. We coordinate single executive transfers through to entire synchronized Mercedes-Benz fleet convoys, managed by a dedicated event dispatch coordinator.",
     highlights: [
@@ -201,7 +199,7 @@ const SIGNATURE_SERVICES: ServiceItem[] = [
     categoryLabel: "Lifestyle & Concierge",
     badge: "Cabin Sanctuary",
     icon: HeartHandshake,
-    image: "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?q=80&w=1200&auto=format&fit=crop",
+    image: "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?q=75&w=720&auto=format&fit=crop",
     subtitle: "Begin your escape the moment you step into the vehicle. Quiet, calming, and restorative.",
     description: "Your journey to the sanctuary begins the second the door closes behind you. Soft ambient lighting, whisper-quiet acoustic glass, curated wellness amenities, and smooth, unhurried driving prepare your mind and body for the retreat ahead.",
     highlights: [
@@ -234,8 +232,7 @@ export default function ServicesPage() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#0A0D14] text-white w-full max-w-full overflow-x-clip select-none">
-      <ScrollEffects />
+    <main className="min-h-screen flex flex-col bg-[#0A0D14] text-white w-full max-w-full overflow-x-clip">
       <Navbar />
 
       {/* 1. First Luxe Inspired Hero Section with Luxury Background & Dark Shadow */}
@@ -245,12 +242,13 @@ export default function ServicesPage() {
           <img
             src="/images/services-hero-bg.jpg"
             alt="Bond Chauffeur New Zealand"
-            className="w-full h-full object-cover object-center scale-[1.01]"
+            className="w-full h-full object-cover object-center"
             fetchPriority="high"
             loading="eager"
+            decoding="async"
             onError={(e) => {
               (e.target as HTMLImageElement).src =
-                "https://images.pexels.com/photos/36377051/pexels-photo-36377051.jpeg?auto=compress&cs=tinysrgb&w=1920";
+                "https://images.pexels.com/photos/36377051/pexels-photo-36377051.jpeg?auto=compress&cs=tinysrgb&w=1600";
             }}
           />
           {/* Dark Shadow & Vignette Overlays: Designed so the background image is clearly visible, while text has sharp luxury contrast */}
@@ -261,19 +259,19 @@ export default function ServicesPage() {
 
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full relative z-10">
           <FadeIn>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md mb-6 shadow-lg shadow-black/40">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/55 border border-white/20 mb-6 shadow-lg shadow-black/40">
               <Sparkles className="w-3.5 h-3.5 text-[#AECFF3]" />
               <span className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-white/90">
                 Signature Offerings
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl md:text-[68px] lg:text-[76px] font-editorial font-light tracking-tight leading-[1.05] sm:leading-[1.08] text-white max-w-4xl mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+            <h1 className="text-4xl sm:text-6xl md:text-[68px] lg:text-[76px] font-editorial font-light tracking-tight leading-[1.05] sm:leading-[1.08] text-white max-w-4xl mb-6 [text-shadow:0_4px_24px_rgba(0,0,0,0.85)]">
               What we curate, <br />
               <span className="font-bold text-[#AECFF3]">discreetly</span>.
             </h1>
 
-            <p className="text-lg sm:text-xl lg:text-[22px] leading-relaxed font-light text-white/90 max-w-3xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+            <p className="text-lg sm:text-xl lg:text-[22px] leading-relaxed font-light text-white/90 max-w-3xl [text-shadow:0_2px_12px_rgba(0,0,0,0.75)]">
               Where your time is honoured, your comfort is curated, and every journey across New Zealand is quietly exceptional.
             </p>
           </FadeIn>
@@ -321,28 +319,29 @@ export default function ServicesPage() {
               <div
                 key={service.id}
                 onClick={() => setSelectedService(service)}
-                className="relative rounded-2xl sm:rounded-3xl overflow-hidden aspect-[4/5] group cursor-pointer border border-white/10 hover:border-white/30 shadow-xl transition-all duration-500 bg-[#121620]"
+                className="relative rounded-2xl sm:rounded-3xl overflow-hidden aspect-[4/5] group cursor-pointer border border-white/10 hover:border-white/30 shadow-xl transition-colors duration-300 bg-[#121620] [contain:layout_paint]"
               >
                 <img
                   src={service.image}
                   alt={service.title}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 will-change-transform"
                   loading="lazy"
+                  decoding="async"
                 />
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20 group-hover:from-black/95 group-hover:via-black/50 transition-colors" />
 
                 <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between pointer-events-none">
-                  <span className="text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[#AECFF3] border border-white/10">
+                  <span className="text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full bg-black/75 text-[#AECFF3] border border-white/15">
                     {service.badge}
                   </span>
-                  <span className="w-6 h-6 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center text-white/80 group-hover:bg-white group-hover:text-black transition-colors">
+                  <span className="w-6 h-6 rounded-full bg-black/60 border border-white/15 flex items-center justify-center text-white/85 group-hover:bg-white group-hover:text-black transition-colors">
                     <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
 
                 <div className="absolute inset-0 flex flex-col items-center justify-end p-4 sm:p-5 text-center">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-white mb-2.5 sm:mb-3 group-hover:scale-110 group-hover:bg-[#0F63BD] transition-all duration-300 shadow-md">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-black/60 border border-white/20 flex items-center justify-center text-white mb-2.5 sm:mb-3 group-hover:scale-105 group-hover:bg-[#0F63BD] transition-transform transition-colors duration-300 shadow-md">
                     <IconComp className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
 
@@ -369,17 +368,18 @@ export default function ServicesPage() {
               <img
                 src="/moments.jpg"
                 alt="Moments by Bond - Bespoke Surprises & Luxury Deliveries"
-                className="w-full h-full object-cover object-center scale-[1.01] group-hover:scale-105 transition-transform duration-1000 ease-out"
-                loading="eager"
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out will-change-transform"
+                loading="lazy"
+                decoding="async"
               />
               {/* Minimal uniform scrim to preserve crystal-clear photography while keeping text readable */}
-              <div className="absolute inset-0 bg-black/20 pointer-events-none" />
+              <div className="absolute inset-0 bg-black/25 pointer-events-none" />
             </div>
 
             {/* Content Container (Compact 50% Height) */}
             <div className="relative z-10 py-7 sm:py-9 md:py-11 px-5 sm:px-8 lg:px-12 text-center flex flex-col items-center">
               {/* Eyebrow Label matching reference */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/20 mb-2.5 sm:mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/65 border border-white/20 mb-2.5 sm:mb-3">
                 <Sparkles className="w-3 h-3 text-[#C5A059]" />
                 <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.2em] uppercase text-white/95">
                   Indulge in Every Bond Chauffeur Experience
@@ -387,7 +387,7 @@ export default function ServicesPage() {
               </div>
 
               {/* Main Heading: BEYOND THE JOURNEY (bigger & bold) — Moments by Bond (a little smaller) */}
-              <h2 className="flex flex-wrap items-baseline justify-center gap-x-2 sm:gap-x-3 tracking-tight mb-2 sm:mb-2.5 drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+              <h2 className="flex flex-wrap items-baseline justify-center gap-x-2 sm:gap-x-3 tracking-tight mb-2 sm:mb-2.5 [text-shadow:0_2px_10px_rgba(0,0,0,0.55)]">
                 <span className="text-2xl sm:text-3xl md:text-4xl font-editorial font-bold uppercase text-white">
                   BEYOND THE JOURNEY
                 </span>
@@ -397,20 +397,20 @@ export default function ServicesPage() {
               </h2>
 
               {/* Subtitle / Description */}
-              <p className="max-w-2xl text-xs sm:text-sm text-white/95 font-normal leading-relaxed mb-1.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+              <p className="max-w-2xl text-xs sm:text-sm text-white/95 font-normal leading-relaxed mb-1.5 [text-shadow:0_1px_6px_rgba(0,0,0,0.55)]">
                 Flowers, anniversary surprises, birthday gifts, hotel welcome arrangements, and personalised deliveries.
               </p>
 
               {/* Tagline */}
-              <p className="text-xs sm:text-sm font-medium italic tracking-wide text-[#F3DFB1] mb-5 sm:mb-6 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+              <p className="text-xs sm:text-sm font-medium italic tracking-wide text-[#F3DFB1] mb-5 sm:mb-6 [text-shadow:0_1px_6px_rgba(0,0,0,0.55)]">
                 A personal gesture, beautifully delivered.
               </p>
 
               {/* 3 Pillars matching reference (Compact layout) */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5 w-full max-w-4xl mb-5 sm:mb-6">
                 {/* Feature 1 */}
-                <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-black/40 backdrop-blur-md border border-white/20 hover:border-[#C5A059]/60 hover:bg-black/50 transition-all duration-300 text-left group/item">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/30 bg-white/15 backdrop-blur-md flex items-center justify-center text-white shrink-0 group-hover/item:border-[#C5A059] group-hover/item:text-[#C5A059] group-hover/item:scale-110 transition-all duration-300">
+                <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-black/65 border border-white/20 hover:border-[#C5A059]/60 hover:bg-black/75 transition-colors duration-200 text-left group/item">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/30 bg-white/15 flex items-center justify-center text-white shrink-0 group-hover/item:border-[#C5A059] group-hover/item:text-[#C5A059] transition-colors duration-200">
                     <Gift className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75]" />
                   </div>
                   <span className="text-[11px] sm:text-xs font-medium text-white leading-snug">
@@ -419,8 +419,8 @@ export default function ServicesPage() {
                 </div>
 
                 {/* Feature 2 */}
-                <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-black/40 backdrop-blur-md border border-white/20 hover:border-[#C5A059]/60 hover:bg-black/50 transition-all duration-300 text-left group/item">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/30 bg-white/15 backdrop-blur-md flex items-center justify-center text-white shrink-0 group-hover/item:border-[#C5A059] group-hover/item:text-[#C5A059] group-hover/item:scale-110 transition-all duration-300">
+                <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-black/65 border border-white/20 hover:border-[#C5A059]/60 hover:bg-black/75 transition-colors duration-200 text-left group/item">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/30 bg-white/15 flex items-center justify-center text-white shrink-0 group-hover/item:border-[#C5A059] group-hover/item:text-[#C5A059] transition-colors duration-200">
                     <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75]" />
                   </div>
                   <span className="text-[11px] sm:text-xs font-medium text-white leading-snug">
@@ -429,8 +429,8 @@ export default function ServicesPage() {
                 </div>
 
                 {/* Feature 3 */}
-                <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-black/40 backdrop-blur-md border border-white/20 hover:border-[#C5A059]/60 hover:bg-black/50 transition-all duration-300 text-left group/item">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/30 bg-white/15 backdrop-blur-md flex items-center justify-center text-white shrink-0 group-hover/item:border-[#C5A059] group-hover/item:text-[#C5A059] group-hover/item:scale-110 transition-all duration-300">
+                <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-black/65 border border-white/20 hover:border-[#C5A059]/60 hover:bg-black/75 transition-colors duration-200 text-left group/item">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/30 bg-white/15 flex items-center justify-center text-white shrink-0 group-hover/item:border-[#C5A059] group-hover/item:text-[#C5A059] transition-colors duration-200">
                     <Gem className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75]" />
                   </div>
                   <span className="text-[11px] sm:text-xs font-medium text-white leading-snug">
@@ -444,7 +444,7 @@ export default function ServicesPage() {
                 <button
                   type="button"
                   onClick={() => handleOpenBooking("Moments by Bond - Bespoke Delivery")}
-                  className="blacklane-btn-primary px-5 sm:px-6 py-2.5 text-[11px] sm:text-xs font-semibold flex items-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer rounded-full"
+                  className="blacklane-btn-primary px-5 sm:px-6 py-2.5 text-[11px] sm:text-xs font-semibold flex items-center gap-2 hover:scale-105 active:scale-95 transition-transform cursor-pointer rounded-full"
                 >
                   <Gift className="w-3.5 h-3.5 text-white" />
                   <span>Curate a Special Delivery</span>
@@ -454,7 +454,7 @@ export default function ServicesPage() {
                 <button
                   type="button"
                   onClick={() => setAskDrawerOpen(true)}
-                  className="px-5 sm:px-6 py-2.5 rounded-full border border-white/40 hover:border-white text-white hover:bg-white/15 text-[11px] sm:text-xs font-medium backdrop-blur-md bg-black/30 transition-all cursor-pointer flex items-center gap-2"
+                  className="px-5 sm:px-6 py-2.5 rounded-full border border-white/40 hover:border-white text-white hover:bg-white/15 text-[11px] sm:text-xs font-medium bg-black/60 transition-colors cursor-pointer flex items-center gap-2"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-[#C5A059]" />
                   <span>Ask Concierge About Moments</span>
@@ -554,13 +554,22 @@ function ServiceDetailDrawer({
   onBook: () => void;
   onAsk: () => void;
 }) {
+  const lenis = useLenis();
+
   useEffect(() => {
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+    return () => {
+      document.body.style.overflow = "";
+      lenis?.start();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose, lenis]);
 
   return (
     <div
@@ -660,11 +669,27 @@ function ServiceDetailDrawer({
 }
 
 function AskConciergeDrawer({ onClose }: { onClose: () => void }) {
+  const lenis = useLenis();
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      lenis?.start();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose, lenis]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
