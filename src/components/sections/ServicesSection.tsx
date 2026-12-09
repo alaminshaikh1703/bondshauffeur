@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { ServiceDetailModal } from "@/components/ui/Modals";
 
@@ -123,6 +124,16 @@ export function ServicesSection({ services }: { services?: ServiceCardData[] }) 
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-10 sm:mt-12 flex justify-center">
+            <Link
+              href="/services"
+              className="min-h-[48px] px-8 py-3.5 rounded-full bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] text-sm font-semibold inline-flex items-center gap-2.5 transition-all shadow-lg shadow-[#C5A059]/20 hover:-translate-y-0.5 active:scale-95 group"
+            >
+              <span>View Services</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>

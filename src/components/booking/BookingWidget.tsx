@@ -29,25 +29,32 @@ interface NZLocation {
 
 const NZ_LOCATIONS: NZLocation[] = [
   {
-    title: "Auckland Airport (AKL)",
-    subtitle: "Ray Emery Drive, Māngere, Auckland",
+    title: "Christchurch International Airport (CHC)",
+    subtitle: "Durey Road, Christchurch Airport",
     type: "airport",
   },
   {
+    title: "The George",
+    subtitle: "50 Park Terrace, Christchurch Central City, Christchurch 8013",
+    type: "hotel",
+  },
+   {
     title: "Queenstown Airport (ZQN)",
     subtitle: "Sir Henry Wigley Drive, Frankton, Queenstown",
     type: "airport",
   },
   {
+    title: "Auckland Airport (AKL)",
+    subtitle: "Ray Emery Drive, Māngere, Auckland",
+    type: "airport",
+  },
+ 
+  {
     title: "Wellington International Airport (WLG)",
     subtitle: "Stewart Duff Drive, Rongotai, Wellington",
     type: "airport",
   },
-  {
-    title: "Christchurch International Airport (CHC)",
-    subtitle: "Durey Road, Christchurch Airport",
-    type: "airport",
-  },
+  
   {
     title: "Park Hyatt Auckland",
     subtitle: "99 Halsey Street, Auckland CBD",
@@ -61,11 +68,6 @@ const NZ_LOCATIONS: NZLocation[] = [
   {
     title: "InterContinental Wellington",
     subtitle: "2 Grey Street, Wellington Central",
-    type: "hotel",
-  },
-  {
-    title: "The George Christchurch",
-    subtitle: "50 Park Terrace, Christchurch Central",
     type: "hotel",
   },
   {

@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = seo?.metaTitle || "Signature Chauffeur Services";
   const description =
     seo?.metaDescription ||
-    "Explore Bond Chauffeur's private airport transfers, intercity rides, lifestyle concierge, luxury dining standby, school transfers, private day tours, and executive event fleets across New Zealand.";
+    "Explore Bond Chauffeur's private arrival and departure transfers, executive mobility, hourly chauffeur disposal, intercity journeys, private excursions, lifestyle services, Moments by Bond, and Bond Private Delivery across New Zealand.";
   const ogImage = seo?.ogImageUrl || "/images/services-hero-bg.jpg";
 
   return {
@@ -29,45 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesPage() {
-  const [heroConfig, dbServices] = await Promise.all([
-    prisma.heroConfig.findUnique({ where: { pageKey: "services" } }).catch(() => null),
-    prisma.service
-      .findMany({
-        where: { isActive: true },
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-      })
-      .catch(() => []),
-  ]);
+  const heroConfig = await prisma.heroConfig
+    .findUnique({ where: { pageKey: "services" } })
+    .catch(() => null);
 
-  const parsedServices = dbServices.map((s) => {
-    let highlights: string[] = [];
-    try {
-      const arr = JSON.parse(s.highlights);
-      if (Array.isArray(arr)) highlights = arr;
-    } catch {
-      highlights = [];
-    }
-    return {
-      id: s.slug,
-      title: s.title,
-      shortTitle: s.shortTitle,
-      category: s.category as "transfers" | "concierge" | "tours" | "corporate",
-      categoryLabel: s.categoryLabel,
-      badge: s.badge,
-      iconName: s.iconName,
-      image: s.imageUrl,
-      subtitle: s.subtitle,
-      description: s.description,
-      highlights,
-      vehicleTypes: s.vehicleTypes,
-      popularRoutes: s.popularRoutes || undefined,
-    };
-  });
-
-  return (
-    <ServicesClient
-      heroConfig={heroConfig}
-      initialServices={parsedServices.length > 0 ? parsedServices : undefined}
-    />
-  );
+  return <ServicesClient heroConfig={heroConfig} />;
 }

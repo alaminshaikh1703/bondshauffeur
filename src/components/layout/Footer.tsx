@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
-import { ArrowRight, PhoneCall } from "lucide-react";
+import { ArrowRight, MapPin, PhoneCall } from "lucide-react";
 import { ESCAPE_SITE_URL, SITE_CONTACT, getEscapeDestinationUrl } from "@/config/site";
 import { BookRideModal } from "@/components/ui/BookRideModal";
 
@@ -447,11 +447,12 @@ export function Footer() {
             </button>
           </div>
 
-          {/* Center-Top: Location Label + Giant Year + Stacked Date */}
-          <div className="flex flex-col items-center justify-center py-6 lg:py-4 gap-2.5">
-            <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.28em] text-[#857D73]">
-              New Zealand
-            </span>
+          {/* Center-Top: Pinned Location Badge + Giant Year + Stacked Date */}
+          <div className="flex flex-col items-center justify-center py-6 lg:py-4 gap-4">
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#DFD9CE] shadow-sm text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-[#6B6259]">
+              <MapPin className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+              <span>Christchurch, New Zealand</span>
+            </div>
 
             <div className="flex items-center justify-center gap-6 sm:gap-8">
               <span className="text-6xl sm:text-7xl xl:text-[92px] font-light text-[#6B6259] tracking-tight leading-none select-none">

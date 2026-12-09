@@ -149,25 +149,28 @@ export const COUNTRIES: CountryInfo[] = [
 
 const SERVICES = [
   "Select a Service",
+  "Private Arrival & Departure",
+  "Executive & Corporate Mobility",
+  "Chauffeur at Your Disposal",
+  "Intercity & Private Journeys",
+  "Private Excursions & Bespoke Journeys",
+  "Private Lifestyle & Special Occasions",
+  "Moments by Bond — Bespoke Delivery",
+  "Bond Private Delivery",
   "Airport Transfer (Flight Tracked)",
   "Hourly & By-the-Hour Hire",
   "City-to-City Long Distance",
-  "Private Airport Transfers",
-  "Intercity Chauffeur Service",
-  "Lifestyle Concierge",
-  "Luxury Dining & Shopping Assistance",
-  "Elite School & Family Transfers",
-  "Private Day Tours & Scenic Expeditions",
-  "Executive & Event Chauffeur Services",
-  "Wellness & Retreat Transfers",
-  "Moments by Bond - Bespoke Delivery",
 ];
 
 const VEHICLES = [
   "Preferred Vehicle Category",
-  "Executive Sedan (Mercedes-Benz S-Class, BMW 7 Series)",
-  "Luxury SUV (Range Rover, Cadillac Escalade, BMW X7)",
-  "Luxury Van (Mercedes-Benz V-Class, Luxury Sprinter)",
+  "First Class (Mercedes S-Class, Audi A8, BMW 7 Series)",
+  "Business Class (Mercedes E-Class, Audi A6, BMW 5 Series)",
+  "Business XL (Mercedes V-Class, VW Multivan)",
+  "Ride (BMW 3 Series, Audi A3, VW Passat)",
+  "Ride XL (VW Multivan, Mercedes Vito, Renault Trafic)",
+  "Green (Toyota Corolla Hybrid, Tesla Model 3)",
+  "Business Green (Mercedes-Benz EQS, BMW i7)",
 ];
 
 const PASSENGER_OPTIONS = [
