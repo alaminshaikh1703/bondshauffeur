@@ -8,16 +8,21 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function ensureDataDirectory() {
-  const dbUrl = process.env.DATABASE_URL || "file:../data/bond.db";
-  if (dbUrl.startsWith("file:")) {
-    const rawPath = dbUrl.replace(/^file:/, "");
-    const resolvedPath = path.isAbsolute(rawPath)
-      ? rawPath
-      : path.resolve(process.cwd(), "prisma", rawPath);
-    const dir = path.dirname(resolvedPath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+  if (process.env.VERCEL) return;
+  try {
+    const dbUrl = process.env.DATABASE_URL || "file:../data/bond.db";
+    if (dbUrl.startsWith("file:")) {
+      const rawPath = dbUrl.replace(/^file:/, "");
+      const resolvedPath = path.isAbsolute(rawPath)
+        ? rawPath
+        : path.resolve(process.cwd(), "prisma", rawPath);
+      const dir = path.dirname(resolvedPath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
     }
+  } catch {
+    // Ignore on read-only serverless filesystems (e.g., Vercel)
   }
 }
 
@@ -34,7 +39,8 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 // Enable SQLite WAL mode & busy timeout once for safe concurrent VPS reads/writes
-if (!globalForPrisma.walInitialized) {
+const isSqliteFile = (process.env.DATABASE_URL || "file:").startsWith("file:");
+if (!globalForPrisma.walInitialized && isSqliteFile && !process.env.VERCEL) {
   globalForPrisma.walInitialized = true;
   prisma
     .$queryRawUnsafe("PRAGMA journal_mode = WAL;")
