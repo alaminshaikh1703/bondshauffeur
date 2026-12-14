@@ -59,9 +59,9 @@ const MAIN_PAGES: NavLinkItem[] = [
     action: "scroll",
   },
   {
-    title: "Standards & Sanctuary",
-    subtitle: "Discretion, protocol & security vetting",
-    targetId: "sanctuary",
+    title: "The Bond Approach",
+    subtitle: "Considered, comfortable & discreet travel",
+    targetId: "standards",
     action: "scroll",
   },
 ];
@@ -122,7 +122,7 @@ export function LuxuryMenuDrawer({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[100] flex flex-col justify-between overflow-y-auto select-none bg-black"
+          className="fixed inset-0 z-[100] flex flex-col justify-between overflow-y-auto select-none bg-[#141C1A]"
         >
           {/* Hardware-Accelerated Curtain Slide */}
           <motion.div
@@ -133,11 +133,11 @@ export function LuxuryMenuDrawer({
               duration: 0.38,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="fixed inset-0 -z-10 bg-black"
+            className="fixed inset-0 -z-10 bg-[#141C1A]"
           />
 
           {/* Top Header Row inside the Drawer */}
-          <div className="w-full max-w-7xl mx-auto px-6 sm:px-12 py-5 sm:py-7 flex items-center justify-between border-b border-white/10 shrink-0">
+          <div className="w-full max-w-7xl mx-auto px-6 sm:px-12 py-5 sm:py-7 flex items-center justify-between border-b border-[#DDE8E7]/12 shrink-0">
             <Link
               href="/"
               onClick={onClose}
@@ -145,14 +145,14 @@ export function LuxuryMenuDrawer({
             >
               <svg
                 viewBox="0 0 246 148"
-                className="h-6 sm:h-7 w-auto fill-current text-[#FDFAF5] group-hover:opacity-85 transition-opacity"
+                className="h-6 sm:h-7 w-auto fill-current text-[#DDE8E7] group-hover:opacity-85 transition-opacity"
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path d="M0 0 L173 0 L221 48 L197 72 L246 122 L222 148 L208 148 L231 124 L124 124 L74 74 L183 74 L207 49 L48 48 Z" />
               </svg>
-              <span className="font-serif text-xl sm:text-2xl text-[#FDFAF5] font-normal tracking-tight">
+              <span className="font-serif text-xl sm:text-2xl text-[#F6F9F8] font-normal tracking-tight">
                 Bond Chauffeur{" "}
-                <span className="text-[10px] tracking-widest uppercase font-sans font-medium text-amber-200/90 ml-1.5 px-2.5 py-0.5 rounded-full border border-amber-200/30 bg-amber-200/10 whitespace-nowrap">
+                <span className="text-[10px] tracking-widest uppercase font-sans font-medium text-[#DDE8E7] ml-1.5 px-2.5 py-0.5 rounded-full border border-[#DDE8E7]/25 bg-[#DDE8E7]/10 whitespace-nowrap">
                   New Zealand
                 </span>
               </span>
@@ -162,7 +162,7 @@ export function LuxuryMenuDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close menu"
-              className="group inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-white active:scale-95 border border-white/15 text-xs sm:text-sm font-medium tracking-wider uppercase transition-all duration-200 cursor-pointer"
+              className="group inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-none bg-[#DDE8E7]/10 hover:bg-[#DDE8E7]/20 text-[#F6F9F8] active:scale-[0.98] border border-[#DDE8E7]/25 text-xs sm:text-sm font-medium tracking-wider uppercase transition-colors duration-200 cursor-pointer"
             >
               <span>Close</span>
               <X className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90 stroke-[2.2]" />
@@ -174,7 +174,7 @@ export function LuxuryMenuDrawer({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               {/* Left Column: Modern & Minimal Navigation (Refined Minimal Typography) */}
               <div className="lg:col-span-7 flex flex-col space-y-4 max-w-xl">
-                <span className="text-[10px] font-medium tracking-[0.25em] uppercase text-amber-200/80 pb-2 border-b border-white/10 w-full">
+                <span className="text-[10px] font-medium tracking-[0.25em] uppercase text-[#DDE8E7] pb-2 border-b border-[#DDE8E7]/15 w-full">
                   EXPLORE BOND CHAUFFEUR
                 </span>
 
@@ -197,49 +197,49 @@ export function LuxuryMenuDrawer({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={onClose}
-                          className="group flex items-start sm:items-baseline justify-between py-3.5 border-b border-white/[0.08] hover:border-amber-200/30 transition-all"
+                          className="group flex items-start sm:items-baseline justify-between py-3.5 border-b border-[#DDE8E7]/10 hover:border-[#DDE8E7]/35 transition-colors"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3.5">
-                            <span className="text-base sm:text-lg lg:text-xl font-serif text-[#FDFAF5] group-hover:text-amber-200/90 transition-colors tracking-tight">
+                            <span className="text-base sm:text-lg lg:text-xl font-serif text-[#F6F9F8] group-hover:text-[#DDE8E7] transition-colors tracking-tight">
                               {item.title}
                             </span>
-                            <span className="text-xs text-neutral-400 font-light group-hover:text-neutral-300 transition-colors mt-0.5 sm:mt-0">
+                            <span className="text-xs text-[#9EB0AC] font-light group-hover:text-[#B7C8C4] transition-colors mt-0.5 sm:mt-0">
                               {item.subtitle}
                             </span>
                           </div>
-                          <ArrowUpRight className="w-4 h-4 text-amber-200/80 group-hover:text-amber-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0 ml-3 mt-1 sm:mt-0" />
+                          <ArrowUpRight className="w-4 h-4 text-[#DDE8E7]/80 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200 shrink-0 ml-3 mt-1 sm:mt-0" />
                         </a>
                       ) : item.href ? (
                         <Link
                           href={item.href}
                           onClick={onClose}
-                          className="group flex items-start sm:items-baseline justify-between py-3.5 border-b border-white/[0.08] hover:border-amber-200/30 transition-all"
+                          className="group flex items-start sm:items-baseline justify-between py-3.5 border-b border-[#DDE8E7]/10 hover:border-[#DDE8E7]/35 transition-colors"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3.5">
-                            <span className="text-base sm:text-lg lg:text-xl font-serif text-[#FDFAF5] group-hover:text-amber-200/90 transition-colors tracking-tight">
+                            <span className="text-base sm:text-lg lg:text-xl font-serif text-[#F6F9F8] group-hover:text-[#DDE8E7] transition-colors tracking-tight">
                               {item.title}
                             </span>
-                            <span className="text-xs text-neutral-400 font-light group-hover:text-neutral-300 transition-colors mt-0.5 sm:mt-0">
+                            <span className="text-xs text-[#9EB0AC] font-light group-hover:text-[#B7C8C4] transition-colors mt-0.5 sm:mt-0">
                               {item.subtitle}
                             </span>
                           </div>
-                          <ArrowRight className="w-4 h-4 text-neutral-500 opacity-60 group-hover:opacity-100 group-hover:text-amber-200/90 group-hover:translate-x-1 transition-all duration-200 shrink-0 ml-3 mt-1 sm:mt-0" />
+                          <ArrowRight className="w-4 h-4 text-[#9EB0AC] opacity-70 group-hover:opacity-100 group-hover:text-[#DDE8E7] group-hover:translate-x-1 transition-[transform,opacity,color] duration-200 shrink-0 ml-3 mt-1 sm:mt-0" />
                         </Link>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleActionClick(item)}
-                          className="w-full text-left group flex items-start sm:items-baseline justify-between py-3.5 border-b border-white/[0.08] hover:border-amber-200/30 transition-all cursor-pointer"
+                          className="w-full text-left group flex items-start sm:items-baseline justify-between py-3.5 border-b border-[#DDE8E7]/10 hover:border-[#DDE8E7]/35 transition-colors cursor-pointer"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3.5">
-                            <span className="text-base sm:text-lg lg:text-xl font-serif text-[#FDFAF5] group-hover:text-amber-200/90 transition-colors tracking-tight">
+                            <span className="text-base sm:text-lg lg:text-xl font-serif text-[#F6F9F8] group-hover:text-[#DDE8E7] transition-colors tracking-tight">
                               {item.title}
                             </span>
-                            <span className="text-xs text-neutral-400 font-light group-hover:text-neutral-300 transition-colors mt-0.5 sm:mt-0">
+                            <span className="text-xs text-[#9EB0AC] font-light group-hover:text-[#B7C8C4] transition-colors mt-0.5 sm:mt-0">
                               {item.subtitle}
                             </span>
                           </div>
-                          <ArrowRight className="w-4 h-4 text-neutral-500 opacity-60 group-hover:opacity-100 group-hover:text-amber-200/90 group-hover:translate-x-1 transition-all duration-200 shrink-0 ml-3 mt-1 sm:mt-0" />
+                          <ArrowRight className="w-4 h-4 text-[#9EB0AC] opacity-70 group-hover:opacity-100 group-hover:text-[#DDE8E7] group-hover:translate-x-1 transition-[transform,opacity,color] duration-200 shrink-0 ml-3 mt-1 sm:mt-0" />
                         </button>
                       )}
                     </motion.div>
@@ -253,16 +253,16 @@ export function LuxuryMenuDrawer({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 8 }}
                 transition={{ duration: 0.36, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-5 flex flex-col justify-between gap-6 p-6 sm:p-8 rounded-3xl bg-neutral-950/80 border border-white/10"
+                className="lg:col-span-5 flex flex-col justify-between gap-6 p-6 sm:p-8 rounded-none bg-[#1A2421] border border-[#DDE8E7]/12"
               >
                 <div>
-                  <span className="text-[10px] font-semibold tracking-widest uppercase text-amber-200/90 block mb-1.5">
+                  <span className="text-[10px] font-semibold tracking-widest uppercase text-[#DDE8E7] block mb-1.5">
                     Private Chauffeur & Charter
                   </span>
-                  <h4 className="font-serif text-2xl text-white mb-3">
+                  <h4 className="font-serif text-2xl text-[#F6F9F8] mb-3">
                     Ready to Begin Your Journey?
                   </h4>
-                  <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed font-light mb-6">
+                  <p className="text-xs sm:text-sm text-[#B7C8C4] leading-relaxed font-light mb-6">
                     Direct door-to-door luxury transfers, airport protocol, and bespoke South & North Island curated travel experiences.
                   </p>
 
@@ -272,45 +272,45 @@ export function LuxuryMenuDrawer({
                       onClose();
                       onBookRide();
                     }}
-                    className="w-full py-3.5 px-6 rounded-xl bg-amber-200/90 hover:bg-amber-200 text-black font-semibold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 shadow-lg shadow-amber-200/15 transition-all duration-200 cursor-pointer active:scale-95"
+                    className="w-full py-3.5 px-6 rounded-none bg-[#DDE8E7] hover:bg-white text-[#141C1A] font-semibold text-xs uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2 shadow-sm transition-colors duration-200 cursor-pointer active:scale-[0.98]"
                   >
                     <span>Instant Ride Reservation</span>
                     <ArrowUpRight className="w-4 h-4 stroke-[2.2]" />
                   </button>
                 </div>
 
-                <div className="pt-5 border-t border-white/10 flex flex-col gap-3.5">
+                <div className="pt-5 border-t border-[#DDE8E7]/12 flex flex-col gap-3.5">
                   {/* Phone */}
                   <div>
-                    <span className="text-[10px] uppercase tracking-widest text-neutral-400 block mb-0.5">
+                    <span className="text-[10px] uppercase tracking-widest text-[#9EB0AC] block mb-0.5">
                       {SITE_CONTACT.phoneRegionLabel}
                     </span>
                     <a
                       href={SITE_CONTACT.phoneHref}
-                      className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-white hover:text-amber-200 transition-colors"
+                      className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-[#F6F9F8] hover:text-[#DDE8E7] transition-colors"
                     >
-                      <Phone className="w-3.5 h-3.5 text-amber-200/90" />
+                      <Phone className="w-3.5 h-3.5 text-[#DDE8E7]" />
                       <span>{SITE_CONTACT.phoneDisplay}</span>
                     </a>
                   </div>
 
                   {/* Mail */}
                   <div>
-                    <span className="text-[10px] uppercase tracking-widest text-neutral-400 block mb-0.5">
+                    <span className="text-[10px] uppercase tracking-widest text-[#9EB0AC] block mb-0.5">
                       Private Inquiries
                     </span>
                     <a
                       href={SITE_CONTACT.emailHref}
-                      className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-white hover:text-amber-200 transition-colors"
+                      className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-[#F6F9F8] hover:text-[#DDE8E7] transition-colors"
                     >
-                      <Mail className="w-3.5 h-3.5 text-amber-200/90" />
+                      <Mail className="w-3.5 h-3.5 text-[#DDE8E7]" />
                       <span>{SITE_CONTACT.email}</span>
                     </a>
                   </div>
 
                   {/* Socials */}
                   <div className="pt-1">
-                    <span className="text-[10px] uppercase tracking-widest text-neutral-400 block mb-2">
+                    <span className="text-[10px] uppercase tracking-widest text-[#9EB0AC] block mb-2">
                       Connect With Us
                     </span>
                     <div className="flex items-center gap-2.5">
@@ -319,7 +319,7 @@ export function LuxuryMenuDrawer({
                         target="_blank"
                         rel="noreferrer"
                         aria-label="Instagram"
-                        className="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white border border-white/10 transition-all duration-200"
+                        className="w-9 h-9 rounded-full flex items-center justify-center bg-[#DDE8E7]/10 hover:bg-[#DDE8E7]/20 text-[#DDE8E7] hover:text-white border border-[#DDE8E7]/15 transition-colors duration-200"
                       >
                         <Instagram className="w-3.5 h-3.5" />
                       </a>
@@ -328,7 +328,7 @@ export function LuxuryMenuDrawer({
                         target="_blank"
                         rel="noreferrer"
                         aria-label="LinkedIn"
-                        className="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white border border-white/10 transition-all duration-200"
+                        className="w-9 h-9 rounded-full flex items-center justify-center bg-[#DDE8E7]/10 hover:bg-[#DDE8E7]/20 text-[#DDE8E7] hover:text-white border border-[#DDE8E7]/15 transition-colors duration-200"
                       >
                         <Linkedin className="w-3.5 h-3.5" />
                       </a>
@@ -337,7 +337,7 @@ export function LuxuryMenuDrawer({
                         target="_blank"
                         rel="noreferrer"
                         aria-label="Facebook"
-                        className="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white border border-white/10 transition-all duration-200"
+                        className="w-9 h-9 rounded-full flex items-center justify-center bg-[#DDE8E7]/10 hover:bg-[#DDE8E7]/20 text-[#DDE8E7] hover:text-white border border-[#DDE8E7]/15 transition-colors duration-200"
                       >
                         <Facebook className="w-3.5 h-3.5" />
                       </a>
@@ -349,7 +349,7 @@ export function LuxuryMenuDrawer({
           </div>
 
           {/* Footer Bar */}
-          <div className="w-full max-w-7xl mx-auto px-6 sm:px-12 py-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-400 shrink-0">
+          <div className="w-full max-w-7xl mx-auto px-6 sm:px-12 py-4 border-t border-[#DDE8E7]/12 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#9EB0AC] shrink-0">
             <div>Bond Chauffeur New Zealand • Private Chauffeur &amp; Bespoke Travel</div>
             <div>© {new Date().getFullYear()} All rights reserved.</div>
           </div>

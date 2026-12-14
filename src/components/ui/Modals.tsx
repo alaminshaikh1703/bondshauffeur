@@ -54,15 +54,15 @@ export function BaseModal({ isOpen, onClose, title, children }: ModalProps) {
       />
 
       <div
-        className="relative w-full max-w-lg bg-[#141A23] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 animate-in zoom-in-95 duration-200 text-white max-h-[90vh] overflow-y-auto scrollbar-none"
+        className="relative w-full max-w-lg bg-[#141C1A] border border-[#DDE8E7]/15 rounded-none p-6 sm:p-8 shadow-2xl z-10 animate-in zoom-in-95 duration-200 text-[#F6F9F8] max-h-[90vh] overflow-y-auto scrollbar-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
-          <h3 className="text-xl font-medium tracking-tight text-white">{title}</h3>
+        <div className="flex items-center justify-between pb-4 border-b border-[#DDE8E7]/12 mb-6">
+          <h3 className="text-xl font-medium tracking-tight text-[#F6F9F8]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-[#B7C8C4] hover:text-white hover:bg-[#DDE8E7]/10 transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -95,7 +95,7 @@ export function ServiceDetailModal({
   return (
     <BaseModal isOpen={isOpen} onClose={onClose} title={service.category}>
       <div className="space-y-4">
-        <div className="w-full aspect-[2/1] rounded-2xl overflow-hidden bg-black/20">
+        <div className="w-full aspect-[2/1] rounded-none overflow-hidden bg-black/20">
           <img
             src={service.image}
             alt={service.title}
@@ -104,11 +104,11 @@ export function ServiceDetailModal({
           />
         </div>
         <div>
-          <h4 className="text-lg font-medium text-white mb-2">{service.title}</h4>
-          <p className="text-sm text-white/80 leading-relaxed font-light">{service.body}</p>
+          <h4 className="text-lg font-medium text-[#F6F9F8] mb-2">{service.title}</h4>
+          <p className="text-sm text-[#B7C8C4] leading-relaxed font-light">{service.body}</p>
         </div>
-        <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-white/70 space-y-1.5">
-          <div className="font-semibold text-white">Included with every booking:</div>
+        <div className="p-4 rounded-none bg-[#1A2421] border border-[#DDE8E7]/12 text-xs text-[#B7C8C4] space-y-1.5">
+          <div className="font-semibold text-[#F6F9F8]">Included with every booking:</div>
           <div>• Professional, licensed and background-checked chauffeur</div>
           <div>• Flight tracking and automatic delay adjustments</div>
           <div>• Curated Mercedes-Benz, BMW, and Audi vehicle classes</div>
@@ -129,7 +129,7 @@ export function ServiceDetailModal({
               }
             }, 80);
           }}
-          className="w-full py-3 rounded-full bg-[#0F63BD] hover:bg-[#0D529C] text-white font-medium text-sm transition-all cursor-pointer"
+          className="w-full py-3.5 rounded-none bg-[#DDE8E7] hover:bg-white text-[#141C1A] font-semibold text-xs uppercase tracking-[0.18em] transition-colors cursor-pointer"
         >
           Book this service
         </button>

@@ -164,13 +164,9 @@ const SERVICES = [
 
 const VEHICLES = [
   "Preferred Vehicle Category",
-  "First Class (Mercedes S-Class, Audi A8, BMW 7 Series)",
-  "Business Class (Mercedes E-Class, Audi A6, BMW 5 Series)",
-  "Business XL (Mercedes V-Class, VW Multivan)",
-  "Ride (BMW 3 Series, Audi A3, VW Passat)",
-  "Ride XL (VW Multivan, Mercedes Vito, Renault Trafic)",
-  "Green (Toyota Corolla Hybrid, Tesla Model 3)",
-  "Business Green (Mercedes-Benz EQS, BMW i7)",
+  "Executive Sedan",
+  "Luxury SUV",
+  "Executive Van",
 ];
 
 const PASSENGER_OPTIONS = [
@@ -222,6 +218,24 @@ export function BookRideModal({
   const [specialInstruction, setSpecialInstruction] = useState(initialValues?.specialInstruction || defaultSpecialInstruction || "");
   const [babySeat, setBabySeat] = useState<"no" | "yes">("no");
   const [bookingIntent, setBookingIntent] = useState<"quote" | "book">("quote");
+  const modalScrollRef = useRef<HTMLDivElement>(null);
+  const [scrollState, setScrollState] = useState({ progress: 0, canScrollUp: false, canScrollDown: true });
+
+  const updateModalScrollState = () => {
+    const el = modalScrollRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+    if (maxScroll <= 2) {
+      setScrollState({ progress: 0, canScrollUp: false, canScrollDown: false });
+      return;
+    }
+    const progress = Math.min(1, Math.max(0, el.scrollTop / maxScroll));
+    setScrollState({
+      progress,
+      canScrollUp: el.scrollTop > 8,
+      canScrollDown: el.scrollTop < maxScroll - 8,
+    });
+  };
 
   // Sync state whenever modal opens or initial values change
   useEffect(() => {
@@ -290,6 +304,12 @@ export function BookRideModal({
   const [isSuccess, setIsSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const raf = requestAnimationFrame(updateModalScrollState);
+    return () => cancelAnimationFrame(raf);
+  }, [isOpen, returnTrip, isSuccess]);
 
   // Refs for click outside
   const countryDropdownRef = useRef<HTMLDivElement>(null);
@@ -425,24 +445,46 @@ export function BookRideModal({
         onClick={onClose}
       />
 
-      {/* Main Dialog Modal: Minimal & Modern White Card matching user's design */}
+      {/* Main Dialog Modal: Scrollbar-free White Card with Apple-style scroll-edge fades & hairline progress */}
       <div
-        className="relative w-full max-w-[760px] bg-white border border-gray-200 rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl z-10 animate-in zoom-in-95 duration-200 text-gray-900 max-h-[92vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 font-sans"
+        className="relative w-full max-w-[760px] bg-white border border-gray-200 rounded-3xl shadow-2xl z-10 animate-in zoom-in-95 duration-200 text-gray-900 max-h-[92vh] overflow-hidden flex flex-col font-sans"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Whisper-thin scroll progress hairline along top edge */}
+        <div className="h-[2.5px] w-full bg-[#E4EEEC]/60 shrink-0 overflow-hidden" aria-hidden="true">
+          <div
+            className="h-full bg-[#1F4D3F] transition-transform duration-150 ease-out origin-left"
+            style={{ transform: `scaleX(${scrollState.progress})` }}
+          />
+        </div>
+
         {/* Close Button top-right */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 sm:top-6 sm:right-6 p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+          className="absolute top-5 right-5 sm:top-6 sm:right-6 z-30 p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
           aria-label="Close modal"
         >
           <X className="w-5 h-5" />
         </button>
 
+        {/* Soft Top Scroll-Edge Fade */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-[2.5px] inset-x-0 h-8 bg-gradient-to-b from-white via-white/80 to-transparent z-20 transition-opacity duration-200 ${
+            scrollState.canScrollUp ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* Scrollable Content Container (native scrollbar completely hidden) */}
+        <div
+          ref={modalScrollRef}
+          onScroll={updateModalScrollState}
+          className="flex-1 overflow-y-auto scrollbar-none p-5 sm:p-8 md:p-10"
+        >
         {/* Title: Exactly "Book Your Ride Now!" */}
         <div className="text-center mb-6 sm:mb-8">
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F4D3F]">
             Book Your Ride Now!
           </h2>
         </div>
@@ -450,23 +492,23 @@ export function BookRideModal({
         {/* Form Body or Success Confirmation */}
         {isSuccess ? (
           <div className="py-8 text-center space-y-5 animate-in fade-in zoom-in-95 duration-300">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto text-emerald-600 shadow-lg shadow-emerald-500/10">
+            <div className="w-16 h-16 rounded-full bg-[#E4EEEC] flex items-center justify-center mx-auto text-[#1F4D3F] shadow-sm">
               <Check className="w-8 h-8 stroke-[2.5]" />
             </div>
 
             <div>
-              <h3 className="text-2xl font-semibold text-gray-900 tracking-tight">
+              <h3 className="text-2xl font-semibold text-[#16211E] tracking-tight">
                 {bookingIntent === "book" ? "Booking Confirmed!" : "Quotation Request Received!"}
               </h3>
               {referenceCode && (
-                <div className="inline-block mt-2 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-xs font-mono font-semibold text-gray-800">
+                <div className="inline-block mt-2 px-3 py-1 rounded-full bg-[#F6F9F8] border border-[#1F4D3F]/15 text-xs font-mono font-semibold text-[#1F4D3F]">
                   Ref: {referenceCode}
                 </div>
               )}
-              <p className="text-sm text-gray-600 max-w-md mx-auto mt-2 leading-relaxed">
-                Thank you, <span className="font-semibold text-gray-900">{fullName || "Guest"}</span>.
+              <p className="text-sm text-[#33453F] max-w-md mx-auto mt-2 leading-relaxed">
+                Thank you, <span className="font-semibold text-[#16211E]">{fullName || "Guest"}</span>.
                 Our concierge dispatch team will confirm your details and contact you at{" "}
-                <span className="font-medium text-emerald-700">
+                <span className="font-medium text-[#1F4D3F]">
                   {selectedCountry.code} {phone || email || "your provided contacts"}
                 </span>{" "}
                 shortly.
@@ -513,9 +555,9 @@ export function BookRideModal({
               <button
                 type="button"
                 onClick={handleReset}
-                className="w-full sm:w-auto min-w-[200px] px-8 py-3 rounded-xl bg-[#00873E] hover:bg-[#007033] active:scale-95 text-white font-semibold text-sm transition-all shadow-md shadow-emerald-700/20 cursor-pointer"
+                className="w-full sm:w-auto min-w-[200px] px-8 py-3 rounded-lg bg-[#1F4D3F] hover:bg-[#173B30] active:scale-[0.98] text-white font-semibold text-sm transition-colors shadow-md shadow-[#1F4D3F]/20 cursor-pointer"
               >
-                Close & Return
+                Close &amp; Return
               </button>
             </div>
           </div>
@@ -918,12 +960,12 @@ export function BookRideModal({
               </div>
             </div>
 
-            {/* Row 10: SUBMIT Button matching the green button in image */}
+            {/* Row 10: SUBMIT Button in Deep Forest Green */}
             <div className="pt-3">
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-44 py-3.5 px-6 rounded-lg bg-[#00873E] hover:bg-[#007335] active:scale-95 text-white font-bold text-sm tracking-wider uppercase transition-all shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-44 h-12 px-6 rounded-lg bg-[#1F4D3F] hover:bg-[#173B30] active:scale-[0.98] text-white font-semibold text-[13px] tracking-[0.14em] uppercase transition-colors shadow-md shadow-[#1F4D3F]/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <div className="flex items-center gap-2">
@@ -937,6 +979,15 @@ export function BookRideModal({
             </div>
           </form>
         )}
+        </div>
+
+        {/* Soft Bottom Scroll-Edge Fade (gently signals more fields below, fades out at bottom) */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute bottom-0 inset-x-0 h-12 bg-gradient-to-t from-white via-white/85 to-transparent z-20 transition-opacity duration-200 ${
+            scrollState.canScrollDown ? "opacity-100" : "opacity-0"
+          }`}
+        />
       </div>
     </div>,
     document.body

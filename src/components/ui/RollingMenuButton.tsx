@@ -24,20 +24,20 @@ export function RollingMenuButton({
       onClick={onClick}
       aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
       aria-expanded={isOpen}
-      className={`group relative inline-flex items-center h-10 sm:h-11 px-1 sm:px-1.5 rounded-full cursor-pointer select-none transition-colors duration-300 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] ${
+      className={`group relative inline-flex items-center h-10 sm:h-11 px-1 sm:px-1.5 rounded-full cursor-pointer select-none transition-colors duration-300 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[#DDE8E7] ${
         isOpen
-          ? "bg-[#C5A059] text-[#0B0E14] shadow-lg shadow-[#C5A059]/25 hover:bg-[#D4AF37]"
+          ? "bg-[#DDE8E7] text-[#141C1A] shadow-lg shadow-black/25 hover:bg-white"
           : isScrolled
-          ? "bg-[#C5A059] text-[#0B0E14] shadow-md shadow-[#C5A059]/20 hover:bg-[#D4AF37] hover:shadow-[#C5A059]/35"
-          : "bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md shadow-sm"
+          ? "bg-[#DDE8E7] text-[#141C1A] shadow-md shadow-black/20 hover:bg-white"
+          : "bg-[#141C1A]/55 hover:bg-[#141C1A]/80 text-[#DDE8E7] border border-[#DDE8E7]/25 backdrop-blur-md shadow-sm"
       }`}
     >
       {/* Primary Left Icon: scales from 0 to 1 on hover */}
       <span
         className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] scale-0 group-hover:scale-100 origin-left ${
           isOpen || isScrolled
-            ? "bg-[#0B0E14] text-[#C5A059]"
-            : "bg-white/20 text-white"
+            ? "bg-[#141C1A] text-[#DDE8E7]"
+            : "bg-[#DDE8E7]/15 text-[#DDE8E7]"
         }`}
       >
         {isOpen ? (
@@ -50,7 +50,7 @@ export function RollingMenuButton({
       {/* Button Text Label: slides smoothly on hover */}
       <span
         className={`px-2.5 sm:px-3 text-[11px] sm:text-xs uppercase tracking-widest font-semibold transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] -translate-x-3.5 sm:-translate-x-4 group-hover:translate-x-0 ${
-          isOpen || isScrolled ? "text-[#0B0E14]" : "text-white"
+          isOpen || isScrolled ? "text-[#141C1A]" : "text-[#F6F9F8]"
         }`}
       >
         {isOpen ? "Close" : "Menu"}
@@ -60,8 +60,8 @@ export function RollingMenuButton({
       <span
         className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] scale-100 group-hover:scale-0 origin-right ${
           isOpen || isScrolled
-            ? "bg-[#0B0E14] text-[#C5A059]"
-            : "bg-white/15 text-white"
+            ? "bg-[#141C1A] text-[#DDE8E7]"
+            : "bg-[#DDE8E7]/15 text-[#DDE8E7]"
         }`}
       >
         {isOpen ? (

@@ -1,87 +1,81 @@
 "use client";
 
 import React from "react";
-import { Sparkles } from "lucide-react";
+import { Compass, Armchair, ShieldCheck } from "lucide-react";
 import { FadeIn, StaggerContainer, StaggerItem } from "@/components/ui/FadeIn";
+import type { ApproachContent } from "@/lib/siteContent";
 
-export function StandardsSection() {
+const DEFAULT_CARDS = [
+  {
+    title: "Considered from the outset",
+    description:
+      "Every journey begins with understanding your requirements and preferences.",
+  },
+  {
+    title: "Comfort, without compromise",
+    description:
+      "A carefully prepared vehicle and a relaxed environment for the journey ahead.",
+  },
+  {
+    title: "Discreet by nature",
+    description:
+      "Professional, attentive service that respects your time, privacy and space.",
+  },
+];
+
+const CARD_ICONS = [Compass, Armchair, ShieldCheck];
+
+export function StandardsSection({ content }: { content?: ApproachContent }) {
+  const eyebrow = content?.eyebrow || "The Bond Approach";
+  const title = content?.title || "A More Considered Way to Travel.";
+  const subtitle =
+    content?.subtitle ||
+    "Private mobility is about more than getting from one place to another. It is about how the journey feels.";
+  const cards = content?.cards && content.cards.length > 0 ? content.cards : DEFAULT_CARDS;
+
   return (
-    <section id="standards" className="standards-section py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#0B0E14] text-white border-b border-white/10 relative overflow-hidden">
-      {/* Subtle Ambient Radial Highlight */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl h-[350px] pointer-events-none -z-10"
-        style={{
-          background: "radial-gradient(circle, rgba(197, 160, 89, 0.05), transparent 70%)",
-        }}
-        aria-hidden="true"
-      />
-
-      <div className="max-w-7xl mx-auto">
-        <FadeIn className="text-center mx-auto max-w-3xl mb-14 md:mb-18">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#C5A059] mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Uncompromising Benchmark</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-editorial font-normal tracking-tight text-white mb-3">
-            The Bond Standard
+    <section
+      id="standards"
+      className="standards-section relative z-20 py-16 lg:py-22 px-6 sm:px-10 lg:px-16 bg-[#F6F9F8] text-[#16211E] border-b border-[#1F4D3F]/10 overflow-hidden"
+    >
+      <div className="max-w-6xl mx-auto">
+        <FadeIn className="text-center mx-auto max-w-2xl mb-10 lg:mb-12">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#4A5B56] mb-3.5">
+            {eyebrow}
+          </span>
+          <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-editorial font-medium tracking-[-0.01em] leading-[1.14] text-[#1F4D3F] mb-4">
+            {title}
           </h2>
-          <p className="text-base sm:text-xl text-[#94A3B8] font-light">
-            Leave the vehicle refreshed and ready for what&apos;s next.
+          <p className="text-[15px] sm:text-base text-[#4A5B56] font-normal leading-[1.7] tracking-[0.008em] max-w-xl mx-auto">
+            {subtitle}
           </p>
         </FadeIn>
 
-        {/* 3 Pillars with Elevated Obsidian Cards & Gold Vector Accents */}
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {/* Pillar 1 */}
-          <StaggerItem className="flex flex-col items-start text-left p-7 sm:p-8 rounded-2xl bg-[#131922]/85 hover:bg-[#1A222E] border border-white/10 hover:border-[#C5A059]/40 transition-all duration-300 shadow-xl group hover:-translate-y-1">
-            <div className="h-24 mb-6 flex items-center group-hover:scale-105 transition-transform duration-300">
-              <svg xmlns="http://www.w3.org/2000/svg" width="140" height="84" fill="none" viewBox="0 0 292 200">
-                <path fill="#0F63BD" d="M136.326 141.162c0-34.681 28.114-62.795 62.795-62.795h29.513c34.68 0 62.794 28.114 62.794 62.795 0 10.404-8.434 18.838-18.838 18.838H155.164c-10.404 0-18.838-8.434-18.838-18.838M246.531 32.653c0 18.034-14.62 32.653-32.653 32.653s-32.653-14.62-32.653-32.653S195.844 0 213.878 0s32.653 14.62 32.653 32.653"></path>
-                <path fill="#C5A059" fillOpacity="0.35" d="M204.082 71.735c0-19.33-15.67-35-35-35H35c-19.33 0-35 15.67-35 35v66.687c0 19.33 15.67 35 35 35h26.243a35 35 0 0 1 24.962 10.466l8.704 8.856c3.919 3.987 10.345 3.987 14.264 0l8.704-8.856a35 35 0 0 1 24.961-10.466h26.244c19.33 0 35-15.67 35-35z"></path>
-                <path fill="#0F63BD" d="M85.95 93.674c0 8.453-6.815 15.306-15.22 15.306s-15.22-6.853-15.22-15.306c0-8.454 6.814-15.307 15.22-15.307 8.405 0 15.22 6.853 15.22 15.307"></path>
-                <path fill="#0F63BD" d="M110.3 93.674c0 8.453-6.814 15.306-15.22 15.306-8.405 0-15.219-6.853-15.219-15.306 0-8.454 6.814-15.307 15.22-15.307 8.405 0 15.219 6.853 15.219 15.307"></path>
-                <path fill="#C5A059" d="M82.905 127.347 59.18 103.623h47.45z"></path>
-              </svg>
-            </div>
-            <h4 className="text-xl font-medium text-white mb-2 group-hover:text-[#F4E8D1] transition-colors">
-              Nationwide New Zealand coverage
-            </h4>
-            <p className="text-sm sm:text-base text-[#94A3B8] font-light leading-relaxed">
-              Vetted local executive chauffeurs across Auckland, Wellington, Christchurch, Queenstown, and bespoke North &amp; South Island routes.
-            </p>
-          </StaggerItem>
+        {/* 3 Editorial Cards aligned to max-w-6xl matching Services */}
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          {cards.map((card, idx) => {
+            const Icon = CARD_ICONS[idx % CARD_ICONS.length];
+            return (
+              <StaggerItem
+                key={idx}
+                className="flex flex-col items-start text-left p-6 lg:p-8 rounded-none bg-white/90 hover:bg-white border border-[#1F4D3F]/12 hover:border-[#1F4D3F]/28 transition-[background-color,border-color,transform,box-shadow] duration-300 shadow-sm hover:shadow-md group hover:-translate-y-1"
+              >
+                <div
+                  className="w-11 h-11 rounded-none bg-[#E4EEEC]/80 border border-[#1F4D3F]/18 text-[#1F4D3F] flex items-center justify-center mb-5 transition-colors duration-200 group-hover:bg-[#1F4D3F] group-hover:text-[#DDE8E7]"
+                  aria-hidden="true"
+                >
+                  <Icon className="w-5 h-5" strokeWidth={1.4} />
+                </div>
 
-          {/* Pillar 2 */}
-          <StaggerItem className="flex flex-col items-start text-left p-7 sm:p-8 rounded-2xl bg-[#131922]/85 hover:bg-[#1A222E] border border-white/10 hover:border-[#C5A059]/40 transition-all duration-300 shadow-xl group hover:-translate-y-1">
-            <div className="h-24 mb-6 flex items-center group-hover:scale-105 transition-transform duration-300">
-              <svg xmlns="http://www.w3.org/2000/svg" width="140" height="84" fill="none" viewBox="0 0 271 182">
-                <path fill="#0F63BD" d="M271 64.5c0 35.622-28.878 64.5-64.5 64.5S142 100.122 142 64.5 170.878 0 206.5 0 271 28.878 271 64.5"></path>
-                <path fill="#C5A059" fillOpacity="0.3" d="M224 181.997c26.003-.268 47-21.43 47-47.497 0-26.234-21.266-47.5-47.5-47.5q-2.449 0-4.833.243C212.724 69.659 196.09 57 176.5 57c-4.99 0-9.788.821-14.267 2.336C157.875 33.6 135.477 14 108.5 14 78.4 14 54 38.4 54 68.5q.001 2.787.274 5.5H54C24.177 74 0 98.177 0 128s24.177 54 54 54h170z"></path>
-              </svg>
-            </div>
-            <h4 className="text-xl font-medium text-white mb-2 group-hover:text-[#F4E8D1] transition-colors">
-              High-end executive fleet
-            </h4>
-            <p className="text-sm sm:text-base text-[#94A3B8] font-light leading-relaxed">
-              Only recent, pristine models from Mercedes-Benz, BMW, and Audi, meticulously sanitized before every ride.
-            </p>
-          </StaggerItem>
-
-          {/* Pillar 3 */}
-          <StaggerItem className="flex flex-col items-start text-left p-7 sm:p-8 rounded-2xl bg-[#131922]/85 hover:bg-[#1A222E] border border-white/10 hover:border-[#C5A059]/40 transition-all duration-300 shadow-xl group hover:-translate-y-1">
-            <div className="h-24 mb-6 flex items-center group-hover:scale-105 transition-transform duration-300">
-              <svg xmlns="http://www.w3.org/2000/svg" width="105" height="84" fill="none" viewBox="0 0 173 215">
-                <path fill="#0F63BD" d="M86.5 0C38.729 0 0 38.729 0 86.5c0 47.772 38.729 86.5 86.5 86.5s86.5-38.728 86.5-86.5C173 38.729 134.271 0 86.5 0"></path>
-                <path fill="#C5A059" d="M86.5 45a41.5 41.5 0 1 0 0 83 41.5 41.5 0 0 0 0-83m-9.337 59.882-15.8-15.8 5.869-5.868 9.931 9.931 24.538-24.538 5.869 5.869z"></path>
-              </svg>
-            </div>
-            <h4 className="text-xl font-medium text-white mb-2 group-hover:text-[#F4E8D1] transition-colors">
-              Safe & guaranteed reliability
-            </h4>
-            <p className="text-sm sm:text-base text-[#94A3B8] font-light leading-relaxed">
-              Background-checked, senior VIP-accredited chauffeurs with flight monitoring and guaranteed punctual pickups.
-            </p>
-          </StaggerItem>
+                <h3 className="text-lg sm:text-[21px] font-editorial font-medium text-[#1F4D3F] tracking-normal leading-[1.3] mb-2.5">
+                  {card.title}
+                </h3>
+                <p className="text-[14px] sm:text-[14.5px] text-[#4A5B56] font-normal leading-[1.68] tracking-[0.008em]">
+                  {card.description}
+                </p>
+              </StaggerItem>
+            );
+          })}
         </StaggerContainer>
       </div>
     </section>

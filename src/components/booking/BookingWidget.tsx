@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ChevronDown,
   ChevronUp,
@@ -17,7 +19,11 @@ import {
   LocateFixed,
   Loader2,
 } from "lucide-react";
-import { BookRideModal } from "@/components/ui/BookRideModal";
+
+const BookRideModal = dynamic(
+  () => import("@/components/ui/BookRideModal").then((m) => m.BookRideModal),
+  { ssr: false }
+);
 
 type BookingMode = "transfer" | "hourly";
 
@@ -146,6 +152,16 @@ export function BookingWidget() {
   const [bookModalOpen, setBookModalOpen] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const applePopoverMotion = {
+    initial: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    exit: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 },
+    transition: prefersReducedMotion
+      ? { duration: 0.12 }
+      : { type: "spring" as const, bounce: 0, duration: 0.34 },
+  };
 
   // References for outside click dismissal
   const pickupRef = useRef<HTMLDivElement>(null);
@@ -341,11 +357,11 @@ export function BookingWidget() {
       <div id="booking-form" className="w-full mx-auto">
         {/* 1. Mode Switcher: Refined Segmented Control */}
         <div
-          className="flex items-center justify-center sm:justify-start gap-2 mb-3"
+          className="flex items-center justify-center sm:justify-start gap-2 mb-2.5 sm:mb-3"
           role="tablist"
           aria-label="Booking transfer options"
         >
-          <div className="luxury-segmented-control inline-flex items-center p-1.5 border border-white/20 bg-[#0B0E14]/95 backdrop-blur-2xl rounded-full shadow-2xl">
+          <div className="luxury-segmented-control inline-flex items-center p-1 sm:p-1.5 border border-white/20 bg-[#0B0E14]/95 backdrop-blur-2xl rounded-full shadow-2xl">
             {/* "One way" Button */}
             <button
               type="button"
@@ -355,13 +371,25 @@ export function BookingWidget() {
                 e.preventDefault();
                 setMode("transfer");
               }}
-              className={`px-5 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer select-none ${
+              className={`relative px-4 sm:px-6 py-1.5 sm:py-2.5 rounded-full text-[12px] sm:text-sm font-medium transition-colors duration-200 cursor-pointer select-none active:scale-[0.97] ${
                 mode === "transfer"
-                  ? "bg-[#1A222E] text-white border border-white/25 shadow-md shadow-black/60 font-semibold"
-                  : "text-[#94A3B8] hover:text-white hover:bg-white/10 border border-transparent"
+                  ? "text-white font-semibold"
+                  : "text-[#DDE8E7]/75 hover:text-white"
               }`}
             >
-              One way transfer
+              {mode === "transfer" && (
+                <motion.span
+                  layoutId="bookingModeGlassPill"
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0.1 }
+                      : { type: "spring", bounce: 0, duration: 0.38 }
+                  }
+                  className="absolute inset-0 rounded-full bg-white/[0.16] border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_14px_rgba(0,0,0,0.28)]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">One way transfer</span>
             </button>
 
             {/* "By the hour" Button */}
@@ -373,40 +401,54 @@ export function BookingWidget() {
                 e.preventDefault();
                 setMode("hourly");
               }}
-              className={`px-5 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer select-none ${
+              className={`relative px-4 sm:px-6 py-1.5 sm:py-2.5 rounded-full text-[12px] sm:text-sm font-medium transition-colors duration-200 cursor-pointer select-none active:scale-[0.97] ${
                 mode === "hourly"
-                  ? "bg-[#1A222E] text-white border border-white/25 shadow-md shadow-black/60 font-semibold"
-                  : "text-[#94A3B8] hover:text-white hover:bg-white/10 border border-transparent"
+                  ? "text-white font-semibold"
+                  : "text-[#DDE8E7]/75 hover:text-white"
               }`}
             >
-              Hourly standby
+              {mode === "hourly" && (
+                <motion.span
+                  layoutId="bookingModeGlassPill"
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0.1 }
+                      : { type: "spring", bounce: 0, duration: 0.38 }
+                  }
+                  className="absolute inset-0 rounded-full bg-white/[0.16] border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_14px_rgba(0,0,0,0.28)]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">Hourly standby</span>
             </button>
           </div>
         </div>
 
-        {/* 2. Main Luxury Glassmorphic Booking Container (High Opacity for maximum contrast & readability) */}
-        <div className="luxury-glass-card bg-[#0B0E14]/95 backdrop-blur-3xl border border-white/20 shadow-[0_24px_70px_-10px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.12)] rounded-2xl p-4 sm:p-5 lg:p-6 text-white w-full transition-all duration-300">
-          {/* Dynamic Input Grid: Cleanly stacked on mobile, fluid multi-column on desktop */}
+        {/* 2. Main Apple Liquid Glass Booking Container */}
+        <div className="luxury-glass-card p-2.5 sm:p-4 lg:p-5 text-[#F6F9F8] w-full">
+          {/* Dynamic Input Grid: Compact 2-col Date/Time on mobile, fluid multi-column on desktop */}
           <form onSubmit={handleSubmit} className="w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-3.5 items-end">
+            <div className="grid grid-cols-2 lg:grid-cols-12 gap-2 sm:gap-3 items-end">
               {/* Column 1: 'Pickup location' */}
-              <div ref={pickupRef} className={`col-span-1 lg:col-span-3 relative ${pickupOpen ? "z-50" : "z-10"}`}>
-                <div className="bg-[#131922]/90 hover:bg-[#1A222E]/95 focus-within:bg-[#1A222E] focus-within:ring-1 focus-within:ring-[#C5A059] focus-within:border-[#C5A059]/50 border border-white/15 hover:border-white/25 rounded-xl px-3.5 py-2.5 transition-all shadow-inner shadow-black/20">
+              <div ref={pickupRef} className={`col-span-2 sm:col-span-1 lg:col-span-3 relative ${pickupOpen ? "z-50" : "z-10"}`}>
+                <div className="apple-glass-field rounded-[12px] sm:rounded-[14px] px-3 py-2 sm:px-3.5 sm:py-2.5">
                   <label
                     htmlFor="pickup-location-input"
-                    className="block text-[11px] uppercase tracking-wider text-[#A0AEC0] font-semibold mb-1 text-left"
+                    className="block text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#DDE8E7] font-semibold mb-0.5 sm:mb-1 text-left"
                   >
                     Pickup location
                   </label>
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[#C5A059] shrink-0" />
+                  <div className="flex items-center gap-2 sm:gap-2.5">
+                    <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-[#DDE8E7] text-[#1F4D3F] flex items-center justify-center shrink-0">
+                      <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    </span>
                     <div className="relative flex-1 min-w-0 overflow-hidden">
                       {!pickup && (
                         <div
                           aria-hidden="true"
                           className="pointer-events-none select-none absolute inset-0 flex items-center overflow-hidden [mask-image:linear-gradient(to_right,black_0%,black_85%,transparent_100%)]"
                         >
-                          <div className="pickup-placeholder-marquee text-white/45 text-sm sm:text-base leading-6 whitespace-nowrap">
+                          <div className="pickup-placeholder-marquee text-white/65 text-[13px] sm:text-base leading-5 sm:leading-6 whitespace-nowrap">
                             <span className="pr-4">
                               Christchurch • Queenstown • Airport • Akaroa • Lake Tekapo •
                             </span>
@@ -433,27 +475,29 @@ export function BookingWidget() {
                         }}
                         placeholder=""
                         aria-label="Pickup location (Christchurch, Queenstown, Airport, Akaroa, Lake Tekapo)"
-                        className="relative z-10 w-full bg-transparent text-white text-sm sm:text-base leading-6 focus:outline-none"
+                        className="relative z-10 w-full bg-transparent text-white font-medium text-[13px] sm:text-base leading-5 sm:leading-6 focus:outline-none"
                         autoComplete="off"
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* Pickup Suggestions Popover */}
+                {/* Pickup Suggestions Popover (Apple Liquid Glass + Anchored Spring) */}
+                <AnimatePresence>
                 {pickupOpen && (
-                  <div
+                  <motion.div
+                    {...applePopoverMotion}
                     data-lenis-prevent
-                    className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:min-w-[340px] bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[280px] sm:max-h-64 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
+                    className="apple-glass-popover origin-top sm:origin-bottom-left absolute left-0 right-0 top-[calc(100%+10px)] sm:top-auto sm:bottom-[calc(100%+12px)] sm:left-0 sm:right-auto sm:min-w-[340px] p-3 z-50 max-h-[280px] sm:max-h-64 overflow-y-auto overscroll-contain scrollbar-none"
                   >
-                    <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">
+                    <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#DDE8E7]/12 sm:border-none mb-1 sm:mb-0">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#DDE8E7]">
                         New Zealand Locations
                       </span>
                       <button
                         type="button"
                         onClick={() => setPickupOpen(false)}
-                        className="sm:hidden p-1 rounded-full text-white/60 hover:text-white cursor-pointer"
+                        className="sm:hidden p-1 rounded-full text-[#B7C8C4] hover:text-white cursor-pointer"
                         aria-label="Close"
                       >
                         <X className="w-4 h-4" />
@@ -465,18 +509,18 @@ export function BookingWidget() {
                         type="button"
                         onClick={handleUseCurrentLocation}
                         disabled={isLocating}
-                        className="w-full text-left px-3 py-2.5 rounded-lg bg-[#C5A059]/10 hover:bg-[#C5A059]/20 border border-[#C5A059]/30 transition-colors cursor-pointer group flex items-start gap-2.5 mb-1.5 disabled:opacity-75"
+                        className="w-full text-left px-3 py-2.5 rounded-lg bg-[#1F4D3F]/35 hover:bg-[#1F4D3F]/55 border border-[#DDE8E7]/25 transition-colors cursor-pointer group flex items-start gap-2.5 mb-1.5 disabled:opacity-75"
                       >
                         {isLocating ? (
-                          <Loader2 className="w-4 h-4 text-[#C5A059] mt-0.5 shrink-0 animate-spin" />
+                          <Loader2 className="w-4 h-4 text-[#DDE8E7] mt-0.5 shrink-0 animate-spin" />
                         ) : (
-                          <LocateFixed className="w-4 h-4 text-[#C5A059] mt-0.5 shrink-0 group-hover:scale-110 transition-transform" />
+                          <LocateFixed className="w-4 h-4 text-[#DDE8E7] mt-0.5 shrink-0 group-hover:scale-110 transition-transform" />
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="text-sm font-semibold text-[#F4E8D1] truncate">
+                          <div className="text-sm font-semibold text-[#F6F9F8] truncate">
                             {isLocating ? "Pinpointing your location..." : "Use Current Location"}
                           </div>
-                          <div className="text-xs text-[#C5A059]/90 truncate">
+                          <div className="text-xs text-[#B7C8C4] truncate">
                             {isLocating
                               ? "Accessing device GPS for effortless pickup"
                               : "Auto-fill your exact pickup address via GPS"}
@@ -485,7 +529,7 @@ export function BookingWidget() {
                       </button>
 
                       {locationError && (
-                        <p className="px-3 py-1.5 text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg mb-1.5">
+                        <p className="px-3 py-1.5 text-[11px] text-[#DDE8E7] bg-[#1F4D3F]/30 border border-[#DDE8E7]/20 rounded-lg mb-1.5">
                           {locationError}
                         </p>
                       )}
@@ -501,24 +545,24 @@ export function BookingWidget() {
                                 setPickup(loc.title);
                                 setPickupOpen(false);
                               }}
-                              className={`w-full text-left px-3 py-2.5 sm:py-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer group flex items-start gap-2.5 border ${
+                              className={`w-full text-left px-3 py-2.5 sm:py-2 rounded-lg hover:bg-[#DDE8E7]/10 transition-colors cursor-pointer group flex items-start gap-2.5 border ${
                                 isSelected
-                                  ? "border-[#0F63BD] bg-[#0F63BD]/20 shadow-sm"
+                                  ? "border-[#DDE8E7]/45 bg-[#1F4D3F]/45 shadow-sm"
                                   : "border-transparent"
                               }`}
                             >
                               {loc.type === "airport" ? (
-                                <Plane className="w-4 h-4 text-[#AECFF3] mt-0.5 shrink-0" />
+                                <Plane className="w-4 h-4 text-[#DDE8E7] mt-0.5 shrink-0" />
                               ) : loc.type === "hotel" ? (
-                                <Building2 className="w-4 h-4 text-[#C5A059] mt-0.5 shrink-0" />
+                                <Building2 className="w-4 h-4 text-[#DDE8E7] mt-0.5 shrink-0" />
                               ) : (
-                                <MapPin className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                                <MapPin className="w-4 h-4 text-[#DDE8E7] mt-0.5 shrink-0" />
                               )}
                               <div className="min-w-0 flex-1">
-                                <div className="text-sm font-medium text-white group-hover:text-white transition-colors truncate">
+                                <div className="text-sm font-medium text-[#F6F9F8] truncate">
                                   {loc.title}
                                 </div>
-                                <div className="text-xs text-[#94A3B8] truncate">{loc.subtitle}</div>
+                                <div className="text-xs text-[#9EB0AC] truncate">{loc.subtitle}</div>
                               </div>
                             </button>
                           );
@@ -527,28 +571,31 @@ export function BookingWidget() {
                         <button
                           type="button"
                           onClick={() => setPickupOpen(false)}
-                          className="w-full text-left px-3 py-2.5 sm:py-2 rounded-lg hover:bg-white/10 text-xs text-neutral-300 cursor-pointer"
+                          className="w-full text-left px-3 py-2.5 sm:py-2 rounded-lg hover:bg-[#DDE8E7]/10 text-xs text-[#B7C8C4] cursor-pointer"
                         >
-                          Use address: <span className="text-white font-medium">&quot;{pickup}&quot;</span>
+                          Use address: <span className="text-[#F6F9F8] font-medium">&quot;{pickup}&quot;</span>
                         </button>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </div>
 
               {/* Column 2: In "One way" mode: 'Drop-off location'; in "By the hour" mode: 'Duration' */}
               {mode === "transfer" ? (
-                <div ref={dropoffRef} className={`col-span-1 lg:col-span-3 relative ${dropoffOpen ? "z-50" : "z-10"}`}>
-                  <div className="bg-[#131922]/90 hover:bg-[#1A222E]/95 focus-within:bg-[#1A222E] focus-within:ring-1 focus-within:ring-[#C5A059] focus-within:border-[#C5A059]/50 border border-white/15 hover:border-white/25 rounded-xl px-3.5 py-2.5 transition-all shadow-inner shadow-black/20">
+                <div ref={dropoffRef} className={`col-span-2 sm:col-span-1 lg:col-span-3 relative ${dropoffOpen ? "z-50" : "z-10"}`}>
+                  <div className="apple-glass-field rounded-[12px] sm:rounded-[14px] px-3 py-2 sm:px-3.5 sm:py-2.5">
                     <label
                       htmlFor="dropoff-location-input"
-                      className="block text-[11px] uppercase tracking-wider text-[#A0AEC0] font-semibold mb-1 text-left"
+                      className="block text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#DDE8E7] font-semibold mb-0.5 sm:mb-1 text-left"
                     >
                       Drop-off location
                     </label>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-[#AECFF3] shrink-0" />
+                    <div className="flex items-center gap-2 sm:gap-2.5">
+                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-[#DDE8E7] text-[#1F4D3F] flex items-center justify-center shrink-0">
+                        <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                      </span>
                       <input
                         id="dropoff-location-input"
                         type="text"
@@ -565,26 +612,28 @@ export function BookingWidget() {
                           setTimeOpen(false);
                         }}
                         placeholder="Where would you like to journey?"
-                        className="w-full bg-transparent text-white placeholder-white/45 text-sm sm:text-base leading-6 focus:outline-none"
+                        className="w-full bg-transparent text-white font-medium placeholder-white/65 text-[13px] sm:text-base leading-5 sm:leading-6 focus:outline-none"
                         autoComplete="off"
                       />
                     </div>
                   </div>
 
                   {/* Drop-off Suggestions Popover */}
+                  <AnimatePresence>
                   {dropoffOpen && (
-                    <div
+                    <motion.div
+                      {...applePopoverMotion}
                       data-lenis-prevent
-                      className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:min-w-[340px] bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[280px] sm:max-h-64 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
+                      className="apple-glass-popover origin-top sm:origin-bottom-left absolute left-0 right-0 top-[calc(100%+10px)] sm:top-auto sm:bottom-[calc(100%+12px)] sm:left-0 sm:right-auto sm:min-w-[340px] p-3 z-50 max-h-[280px] sm:max-h-64 overflow-y-auto overscroll-contain scrollbar-none"
                     >
-                      <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">
+                      <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#DDE8E7]/12 sm:border-none mb-1 sm:mb-0">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[#DDE8E7]">
                           Suggested Destination
                         </span>
                         <button
                           type="button"
                           onClick={() => setDropoffOpen(false)}
-                          className="sm:hidden p-1 rounded-full text-white/60 hover:text-white cursor-pointer"
+                          className="sm:hidden p-1 rounded-full text-[#B7C8C4] hover:text-white cursor-pointer"
                           aria-label="Close"
                         >
                           <X className="w-4 h-4" />
@@ -602,24 +651,24 @@ export function BookingWidget() {
                                   setDropoff(loc.title);
                                   setDropoffOpen(false);
                                 }}
-                                className={`w-full text-left px-3 py-2.5 sm:py-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer group flex items-start gap-2.5 border ${
+                                className={`w-full text-left px-3 py-2.5 sm:py-2 rounded-lg hover:bg-[#DDE8E7]/10 transition-colors cursor-pointer group flex items-start gap-2.5 border ${
                                   isSelected
-                                    ? "border-[#0F63BD] bg-[#0F63BD]/20 shadow-sm"
+                                    ? "border-[#DDE8E7]/45 bg-[#1F4D3F]/45 shadow-sm"
                                     : "border-transparent"
                                 }`}
                               >
                                 {loc.type === "airport" ? (
-                                  <Plane className="w-4 h-4 text-[#AECFF3] mt-0.5 shrink-0" />
+                                  <Plane className="w-4 h-4 text-[#DDE8E7] mt-0.5 shrink-0" />
                                 ) : loc.type === "hotel" ? (
-                                  <Building2 className="w-4 h-4 text-[#C5A059] mt-0.5 shrink-0" />
+                                  <Building2 className="w-4 h-4 text-[#DDE8E7] mt-0.5 shrink-0" />
                                 ) : (
-                                  <MapPin className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                                  <MapPin className="w-4 h-4 text-[#DDE8E7] mt-0.5 shrink-0" />
                                 )}
                                 <div className="min-w-0 flex-1">
-                                  <div className="text-sm font-medium text-white group-hover:text-white transition-colors truncate">
+                                  <div className="text-sm font-medium text-[#F6F9F8] truncate">
                                     {loc.title}
                                   </div>
-                                  <div className="text-xs text-[#94A3B8] truncate">{loc.subtitle}</div>
+                                  <div className="text-xs text-[#9EB0AC] truncate">{loc.subtitle}</div>
                                 </div>
                               </button>
                             );
@@ -628,17 +677,18 @@ export function BookingWidget() {
                           <button
                             type="button"
                             onClick={() => setDropoffOpen(false)}
-                            className="w-full text-left px-3 py-2.5 sm:py-2 rounded-lg hover:bg-white/10 text-xs text-neutral-300 cursor-pointer"
+                            className="w-full text-left px-3 py-2.5 sm:py-2 rounded-lg hover:bg-[#DDE8E7]/10 text-xs text-[#B7C8C4] cursor-pointer"
                           >
-                            Use destination: <span className="text-white font-medium">&quot;{dropoff}&quot;</span>
+                            Use destination: <span className="text-[#F6F9F8] font-medium">&quot;{dropoff}&quot;</span>
                           </button>
                         )}
                       </div>
-                    </div>
+                    </motion.div>
                   )}
+                  </AnimatePresence>
                 </div>
               ) : (
-                <div ref={durationRef} className={`col-span-1 lg:col-span-3 relative ${durationOpen ? "z-50" : "z-10"}`}>
+                <div ref={durationRef} className={`col-span-2 sm:col-span-1 lg:col-span-3 relative ${durationOpen ? "z-50" : "z-10"}`}>
                   <div
                     onClick={() => {
                       setDurationOpen(!durationOpen);
@@ -647,40 +697,44 @@ export function BookingWidget() {
                       setCalendarOpen(false);
                       setTimeOpen(false);
                     }}
-                    className="bg-[#131922]/90 hover:bg-[#1A222E]/95 focus-within:bg-[#1A222E] border border-white/15 hover:border-white/25 rounded-xl px-3.5 py-2.5 cursor-pointer transition-all shadow-inner shadow-black/20"
+                    className="apple-glass-field rounded-[12px] sm:rounded-[14px] px-3 py-2 sm:px-3.5 sm:py-2.5 cursor-pointer"
                   >
-                    <label className="block text-[11px] uppercase tracking-wider text-[#A0AEC0] font-semibold mb-1 text-left cursor-pointer">
+                    <label className="block text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#DDE8E7] font-semibold mb-0.5 sm:mb-1 text-left cursor-pointer">
                       Charter duration
                     </label>
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 truncate">
-                        <Clock className="w-4 h-4 text-[#C5A059] shrink-0" />
-                        <span className="text-white text-sm sm:text-base leading-6 font-normal truncate">
+                      <div className="flex items-center gap-2 sm:gap-2.5 truncate">
+                        <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-[#DDE8E7] text-[#1F4D3F] flex items-center justify-center shrink-0">
+                          <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                        </span>
+                        <span className="text-white text-[13px] sm:text-base leading-5 sm:leading-6 font-medium truncate">
                           {duration}
                         </span>
                       </div>
                       {durationOpen ? (
-                        <ChevronUp className="w-4 h-4 text-white/70 shrink-0" />
+                        <ChevronUp className="w-4 h-4 text-[#DDE8E7] shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-white/70 shrink-0" />
+                        <ChevronDown className="w-4 h-4 text-[#DDE8E7] shrink-0" />
                       )}
                     </div>
                   </div>
 
                   {/* Duration Popover */}
+                  <AnimatePresence>
                   {durationOpen && (
-                    <div
+                    <motion.div
+                      {...applePopoverMotion}
                       data-lenis-prevent
-                      className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-72 bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[260px] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
+                      className="apple-glass-popover origin-top sm:origin-bottom-left absolute left-0 right-0 top-[calc(100%+10px)] sm:top-auto sm:bottom-[calc(100%+12px)] sm:left-0 sm:right-auto sm:w-72 p-3 z-50 max-h-[260px] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none"
                     >
-                      <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">
+                      <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#DDE8E7]/12 sm:border-none mb-1 sm:mb-0">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[#DDE8E7]">
                           Select Duration
                         </span>
                         <button
                           type="button"
                           onClick={() => setDurationOpen(false)}
-                          className="sm:hidden p-1 rounded-full text-white/60 hover:text-white cursor-pointer"
+                          className="sm:hidden p-1 rounded-full text-[#B7C8C4] hover:text-white cursor-pointer"
                           aria-label="Close"
                         >
                           <X className="w-4 h-4" />
@@ -699,23 +753,24 @@ export function BookingWidget() {
                               }}
                               className={`w-full text-left px-3 py-2.5 sm:py-2 rounded-lg text-sm flex items-center justify-between transition-colors cursor-pointer border ${
                                 isSelected
-                                  ? "bg-[#0F63BD] text-white border-[#0F63BD] font-medium shadow-md shadow-[#0F63BD]/25"
-                                  : "text-white hover:bg-white/10 border-transparent"
+                                  ? "bg-[#1F4D3F] text-[#F6F9F8] border-[#DDE8E7]/35 font-medium"
+                                  : "text-[#F6F9F8] hover:bg-[#DDE8E7]/10 border-transparent"
                               }`}
                             >
                               <span className="truncate">{opt}</span>
-                              {isSelected && <Check className="w-4 h-4 text-white shrink-0 ml-2" />}
+                              {isSelected && <Check className="w-4 h-4 text-[#DDE8E7] shrink-0 ml-2" />}
                             </button>
                           );
                         })}
                       </div>
-                    </div>
+                    </motion.div>
                   )}
+                  </AnimatePresence>
                 </div>
               )}
 
               {/* Column 3: 'Date' selector with interactive calendar popover */}
-              <div ref={dateRef} className={`col-span-1 sm:col-span-1 lg:col-span-2 relative ${calendarOpen ? "z-50" : "z-10"}`}>
+              <div ref={dateRef} className={`col-span-1 lg:col-span-2 relative ${calendarOpen ? "z-50" : "z-10"}`}>
                 <div
                   onClick={() => {
                     setCalendarOpen(!calendarOpen);
@@ -724,34 +779,38 @@ export function BookingWidget() {
                     setDurationOpen(false);
                     setTimeOpen(false);
                   }}
-                  className="bg-[#131922]/90 hover:bg-[#1A222E]/95 focus-within:bg-[#1A222E] border border-white/15 hover:border-white/25 rounded-xl px-3.5 py-2.5 cursor-pointer transition-all shadow-inner shadow-black/20"
+                  className="apple-glass-field rounded-[12px] sm:rounded-[14px] px-2.5 py-2 sm:px-3.5 sm:py-2.5 cursor-pointer"
                 >
-                  <label className="block text-[11px] uppercase tracking-wider text-[#A0AEC0] font-semibold mb-1 text-left cursor-pointer">
+                  <label className="block text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#DDE8E7] font-semibold mb-0.5 sm:mb-1 text-left cursor-pointer">
                     Ride date
                   </label>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 truncate">
-                      <CalendarIcon className="w-4 h-4 text-[#C5A059] shrink-0" />
-                      <span className="text-white text-sm sm:text-base leading-6 font-normal truncate">
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-[#DDE8E7] text-[#1F4D3F] flex items-center justify-center shrink-0">
+                        <CalendarIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                      </span>
+                      <span className="text-white text-[12.5px] sm:text-base leading-5 sm:leading-6 font-medium truncate">
                         {formattedDate}
                       </span>
                     </div>
                     {calendarOpen ? (
-                      <ChevronUp className="w-4 h-4 text-white/70 shrink-0" />
+                      <ChevronUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#DDE8E7] shrink-0" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-white/70 shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#DDE8E7] shrink-0" />
                     )}
                   </div>
                 </div>
 
                 {/* Calendar Popover */}
+                <AnimatePresence>
                 {calendarOpen && (
-                  <div
+                  <motion.div
+                    {...applePopoverMotion}
                     data-lenis-prevent
-                    className="absolute left-0 right-0 top-[calc(100%+8px)] sm:top-auto sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-80 bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-4 z-50 shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
+                    className="apple-glass-popover origin-bottom-left absolute left-0 bottom-[calc(100%+10px)] sm:bottom-[calc(100%+12px)] w-[min(calc(100vw-48px),320px)] sm:w-80 p-3.5 sm:p-4 z-50"
                   >
-                    <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/10 sm:border-none">
-                      <span className="text-sm font-semibold text-white">
+                    <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#DDE8E7]/12 sm:border-none">
+                      <span className="text-sm font-semibold text-[#F6F9F8]">
                         {MONTH_NAMES[calMonth]} {calYear}
                       </span>
                       <div className="flex items-center gap-1">
@@ -759,7 +818,7 @@ export function BookingWidget() {
                           type="button"
                           onClick={prevMonth}
                           disabled={isCurrentOrPastMonth}
-                          className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="p-1.5 rounded-lg text-[#9EB0AC] hover:text-white hover:bg-[#DDE8E7]/10 cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                           aria-label="Previous month"
                         >
                           <ChevronLeft className="w-4 h-4" />
@@ -767,7 +826,7 @@ export function BookingWidget() {
                         <button
                           type="button"
                           onClick={nextMonth}
-                          className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer transition-colors"
+                          className="p-1.5 rounded-lg text-[#9EB0AC] hover:text-white hover:bg-[#DDE8E7]/10 cursor-pointer transition-colors"
                           aria-label="Next month"
                         >
                           <ChevronRight className="w-4 h-4" />
@@ -775,7 +834,7 @@ export function BookingWidget() {
                         <button
                           type="button"
                           onClick={() => setCalendarOpen(false)}
-                          className="sm:hidden p-1.5 rounded-lg text-neutral-400 hover:text-white ml-1 cursor-pointer"
+                          className="sm:hidden p-1.5 rounded-lg text-[#9EB0AC] hover:text-white ml-1 cursor-pointer"
                           aria-label="Close"
                         >
                           <X className="w-4 h-4" />
@@ -785,7 +844,7 @@ export function BookingWidget() {
 
                     <div className="grid grid-cols-7 gap-1 text-center mb-2">
                       {DAYS_OF_WEEK.map((d) => (
-                        <span key={d} className="text-xs font-medium text-[#94A3B8]">
+                        <span key={d} className="text-xs font-medium text-[#9EB0AC]">
                           {d}
                         </span>
                       ))}
@@ -795,7 +854,7 @@ export function BookingWidget() {
                       {Array.from({ length: firstDayOfMonth }).map((_, i) => (
                         <span
                           key={`prev-${i}`}
-                          className="h-9 sm:h-8 flex items-center justify-center text-xs text-white/20 select-none"
+                          className="h-9 sm:h-8 flex items-center justify-center text-xs text-[#9EB0AC]/25 select-none"
                         >
                           {daysInPrevMonth - firstDayOfMonth + i + 1}
                         </span>
@@ -816,12 +875,12 @@ export function BookingWidget() {
                             type="button"
                             disabled={isPastDay}
                             onClick={() => handleSelectDay(dayNumber)}
-                            className={`h-9 sm:h-8 rounded-lg text-xs font-medium flex items-center justify-center transition-all ${
+                            className={`h-9 sm:h-8 rounded-lg text-xs font-medium flex items-center justify-center transition-colors ${
                               isPastDay
-                                ? "text-white/20 cursor-not-allowed border border-transparent"
+                                ? "text-[#9EB0AC]/25 cursor-not-allowed border border-transparent"
                                 : isSelected
-                                ? "bg-[#0F63BD] text-white font-semibold shadow-md shadow-[#0F63BD]/30 border border-[#0F63BD] cursor-pointer"
-                                : "text-white hover:bg-white/10 border border-transparent cursor-pointer"
+                                ? "bg-[#DDE8E7] text-[#141C1A] font-semibold border border-[#DDE8E7] cursor-pointer"
+                                : "text-[#F6F9F8] hover:bg-[#DDE8E7]/12 border border-transparent cursor-pointer"
                             }`}
                           >
                             {dayNumber}
@@ -829,12 +888,13 @@ export function BookingWidget() {
                         );
                       })}
                     </div>
-                  </div>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </div>
 
               {/* Column 4: 'Pickup time' selector */}
-              <div ref={timeRef} className={`col-span-1 sm:col-span-1 lg:col-span-2 relative ${timeOpen ? "z-50" : "z-10"}`}>
+              <div ref={timeRef} className={`col-span-1 lg:col-span-2 relative ${timeOpen ? "z-50" : "z-10"}`}>
                 <div
                   onClick={() => {
                     setTimeOpen(!timeOpen);
@@ -843,44 +903,48 @@ export function BookingWidget() {
                     setDurationOpen(false);
                     setCalendarOpen(false);
                   }}
-                  className="bg-[#131922]/90 hover:bg-[#1A222E]/95 focus-within:bg-[#1A222E] border border-white/15 hover:border-white/25 rounded-xl px-3.5 py-2.5 cursor-pointer transition-all shadow-inner shadow-black/20"
+                  className="apple-glass-field rounded-[12px] sm:rounded-[14px] px-2.5 py-2 sm:px-3.5 sm:py-2.5 cursor-pointer"
                 >
-                  <label className="block text-[11px] uppercase tracking-wider text-[#A0AEC0] font-semibold mb-1 text-left cursor-pointer">
+                  <label className="block text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#DDE8E7] font-semibold mb-0.5 sm:mb-1 text-left cursor-pointer">
                     Pickup time
                   </label>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 truncate">
-                      <Clock className="w-4 h-4 text-[#C5A059] shrink-0" />
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-[#DDE8E7] text-[#1F4D3F] flex items-center justify-center shrink-0">
+                        <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                      </span>
                       <span
-                        className={`text-sm sm:text-base leading-6 truncate ${
-                          pickupTime ? "text-white font-medium" : "text-white/45"
+                        className={`text-[12.5px] sm:text-base leading-5 sm:leading-6 truncate ${
+                          pickupTime ? "text-white font-medium" : "text-white/65"
                         }`}
                       >
                         {pickupTime || "Choose time"}
                       </span>
                     </div>
                     {timeOpen ? (
-                      <ChevronUp className="w-4 h-4 text-white/70 shrink-0" />
+                      <ChevronUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#DDE8E7] shrink-0" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-white/70 shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#DDE8E7] shrink-0" />
                     )}
                   </div>
                 </div>
 
                 {/* Time Selection Popover */}
+                <AnimatePresence>
                 {timeOpen && (
-                  <div
+                  <motion.div
+                    {...applePopoverMotion}
                     data-lenis-prevent
-                    className="absolute left-0 right-0 bottom-[calc(100%+8px)] sm:bottom-[calc(100%+10px)] sm:left-0 sm:right-auto sm:w-56 bg-[#0D121B] sm:bg-[#131922] border border-white/20 rounded-xl p-3 z-50 max-h-[260px] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
+                    className="apple-glass-popover origin-bottom-right sm:origin-bottom-left absolute right-0 sm:left-0 sm:right-auto bottom-[calc(100%+10px)] sm:bottom-[calc(100%+12px)] w-[min(calc(100vw-48px),240px)] sm:w-56 p-3 z-50 max-h-[260px] sm:max-h-60 overflow-y-auto overscroll-contain scrollbar-none"
                   >
-                    <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10 sm:border-none mb-1 sm:mb-0">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[#C5A059]">
+                    <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#DDE8E7]/12 sm:border-none mb-1 sm:mb-0">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#DDE8E7]">
                         Select Pickup Time
                       </span>
                       <button
                         type="button"
                         onClick={() => setTimeOpen(false)}
-                        className="sm:hidden p-1 rounded-full text-white/60 hover:text-white cursor-pointer"
+                        className="sm:hidden p-1 rounded-full text-[#B7C8C4] hover:text-white cursor-pointer"
                         aria-label="Close"
                       >
                         <X className="w-4 h-4" />
@@ -894,7 +958,7 @@ export function BookingWidget() {
                             setPickupTime("");
                             setTimeOpen(false);
                           }}
-                          className="w-full text-left px-3 py-1.5 rounded-lg text-xs text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer border border-transparent mb-1"
+                          className="w-full text-left px-3 py-1.5 rounded-lg text-xs text-[#9EB0AC] hover:text-white hover:bg-[#DDE8E7]/10 transition-colors cursor-pointer border border-transparent mb-1"
                         >
                           Clear time (Choose time)
                         </button>
@@ -911,29 +975,30 @@ export function BookingWidget() {
                             }}
                             className={`w-full text-left px-3 py-2.5 sm:py-2 rounded-lg text-sm flex items-center justify-between transition-colors cursor-pointer border ${
                               isSelected
-                                ? "bg-[#0F63BD] text-white border-[#0F63BD] font-medium shadow-md shadow-[#0F63BD]/25"
-                                : "text-white hover:bg-white/10 border-transparent"
+                                ? "bg-[#1F4D3F] text-[#F6F9F8] border-[#DDE8E7]/35 font-medium"
+                                : "text-[#F6F9F8] hover:bg-[#DDE8E7]/10 border-transparent"
                             }`}
                           >
                             <span>{t}</span>
-                            {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0 ml-2" />}
+                            {isSelected && <Check className="w-3.5 h-3.5 text-[#DDE8E7] shrink-0 ml-2" />}
                           </button>
                         );
                       })}
                     </div>
-                  </div>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </div>
 
-              {/* Action Button: Touch-friendly min-h-[48px] CTA */}
-              <div className="col-span-1 sm:col-span-2 lg:col-span-2 flex items-end pt-1 lg:pt-0">
+              {/* Action Button: Pale Ice Sage (#DDE8E7) Idle -> Deep Forest Green (#1F4D3F) Hover */}
+              <div className="col-span-2 lg:col-span-2 flex items-end pt-0.5 lg:pt-0">
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="luxury-btn-primary w-full h-[46px] min-h-[46px] sm:h-[48px] px-5 rounded-xl font-medium text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#0F63BD]/35 hover:shadow-[#0F63BD]/50 active:scale-[0.98] disabled:opacity-75 cursor-pointer whitespace-nowrap"
+                  className="w-full h-[46px] sm:h-[52px] min-h-[46px] sm:min-h-[48px] px-5 rounded-full bg-[#DDE8E7] hover:bg-[#1F4D3F] text-[#1F4D3F] hover:text-white font-semibold text-sm flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-[#DDE8E7] transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-75 cursor-pointer whitespace-nowrap"
                 >
                   {isLoading ? (
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
+                    <div className="w-4 h-4 border-2 border-[#1F4D3F]/30 border-t-[#1F4D3F] rounded-full animate-spin shrink-0" />
                   ) : (
                     <>
                       <span className="whitespace-nowrap">Reserve Ride</span>
@@ -947,12 +1012,14 @@ export function BookingWidget() {
         </div>
       </div>
 
-      {/* Interactive Book Now Modal rendered via Portal with pre-filled inputs */}
-      <BookRideModal
-        isOpen={bookModalOpen}
-        onClose={() => setBookModalOpen(false)}
-        initialValues={modalInitialValues}
-      />
+      {/* Interactive Book Now Modal rendered via Portal with pre-filled inputs (lazy-loaded on open) */}
+      {bookModalOpen && (
+        <BookRideModal
+          isOpen={bookModalOpen}
+          onClose={() => setBookModalOpen(false)}
+          initialValues={modalInitialValues}
+        />
+      )}
     </>
   );
 }

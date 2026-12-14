@@ -24,7 +24,7 @@ export function Hero({ config }: { config?: HeroMediaProps | null }) {
     typeof config?.overlayOpacity === "number" ? config.overlayOpacity / 100 : 0.4;
 
   return (
-    <section className="hero-section relative z-10 min-h-[100svh] sm:min-h-[860px] lg:min-h-[960px] w-full flex flex-col justify-end pt-24 pb-8 sm:pb-16 bg-transparent">
+    <section className="hero-section relative z-10 min-h-[100svh] sm:min-h-[860px] lg:min-h-[960px] w-full flex flex-col justify-end pt-20 sm:pt-24 pb-5 sm:pb-16 bg-transparent">
       {/* 1. Hero Luxury Background: Supports Image or Uploaded MP4/WebM Video */}
       <div
         className="hero-fixed-bg fixed top-0 left-0 w-full h-screen -z-10 pointer-events-none select-none overflow-hidden"
@@ -38,7 +38,7 @@ export function Hero({ config }: { config?: HeroMediaProps | null }) {
             muted
             loop
             playsInline
-            className="hero-bg object-cover object-center w-full h-full"
+            className="hero-bg object-cover object-[50%_22%] sm:object-center w-full h-full"
           />
         ) : (
           <Image
@@ -49,23 +49,23 @@ export function Hero({ config }: { config?: HeroMediaProps | null }) {
             quality={90}
             unoptimized={mediaUrl.startsWith("/api/uploads/")}
             sizes="100vw"
-            className="hero-bg object-cover object-center w-full h-full transform-none filter-none"
+            className="hero-bg object-cover object-[50%_22%] sm:object-center w-full h-full transform-none filter-none"
           />
         )}
         <div
-          className="absolute inset-0 bg-[#0B0E14] pointer-events-none"
+          className="absolute inset-0 bg-[#141C1A] pointer-events-none"
           style={{ opacity: overlayOpacity * 0.55 }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/35 to-black/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#141C1A] via-[#141C1A]/60 to-[#141C1A]/20 sm:via-[#141C1A]/35 sm:to-[#141C1A]/25 pointer-events-none" />
       </div>
 
       {/* 2. Hero Content & Booking Widget Grouped Together in the Lower Viewport */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center">
-        <div className="hero-content w-full text-center mx-auto mb-6 sm:mb-8 will-change-transform">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-[68px] leading-tight sm:leading-[1.1] tracking-tight font-editorial text-white font-normal max-w-4xl mx-auto drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)] text-center">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col items-center">
+        <div className="hero-content w-full text-center mx-auto mb-4 sm:mb-8 will-change-transform">
+          <h1 className="text-[30px] sm:text-5xl md:text-6xl lg:text-[68px] leading-[1.12] sm:leading-[1.1] tracking-[0.01em] sm:tracking-tight font-editorial text-[#F6F9F8] font-normal max-w-4xl mx-auto drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)] text-center">
             {headline}
           </h1>
-          <p className="mt-2 text-sm sm:text-base md:text-lg text-[#CBD5E1] font-light max-w-xl mx-auto drop-shadow-md">
+          <p className="mt-2 sm:mt-2.5 text-[13px] sm:text-base md:text-lg leading-[1.5] tracking-[0.01em] text-[#DDE8E7]/95 font-normal sm:font-light max-w-[330px] sm:max-w-xl mx-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">
             {subheadline}
           </p>
         </div>

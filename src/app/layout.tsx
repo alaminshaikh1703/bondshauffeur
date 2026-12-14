@@ -77,7 +77,7 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#0B0E14] text-[#F8FAFC] font-sans antialiased selection:bg-[#0F63BD] selection:text-white"
+        className="min-h-screen bg-[#141C1A] text-[#F6F9F8] font-sans antialiased selection:bg-[#1F4D3F] selection:text-[#F6F9F8]"
       >
         <TrackingScripts config={integrations} />
         <SmoothScroll>

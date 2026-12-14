@@ -2,8 +2,15 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { ServiceDetailModal } from "@/components/ui/Modals";
+import dynamic from "next/dynamic";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { ServiceSticker } from "@/components/ui/ServiceSticker";
+
+const BookRideModal = dynamic(
+  () => import("@/components/ui/BookRideModal").then((m) => m.BookRideModal),
+  { ssr: false }
+);
 
 interface ServiceCardData {
   category: string;
@@ -16,134 +23,170 @@ interface ServiceCardData {
 const SERVICE_CARDS: ServiceCardData[] = [
   {
     category: "Airport Transfers",
-    title: "Smooth landings, every time.",
-    body: "Delayed flight? Chauffeurs track arrivals and adjust seamlessly.",
-    image: "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=720",
+    title: "Airport Arrivals & Departures",
+    body: "Seamless meet-and-greet at Queenstown, Auckland, Christchurch, and private jet terminals, with live flight tracking and 60 minutes complimentary wait.",
+    image: "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=1080",
     href: "/services",
   },
   {
     category: "Hourly & Standby Hire",
-    title: "Seize the day on your terms.",
-    body: "Reserve a dedicated executive chauffeur from 2 to 24 hours.",
+    title: "Chauffeur at Your Disposal",
+    body: "One chauffeur, entirely at your disposal, for meetings, dinners, and everything in between.",
     image: "/lifestyle.webp",
     href: "/services",
   },
   {
     category: "City-to-City Journeys",
-    title: "Between cities, done better.",
-    body: "Transform long-distance travel across New Zealand into productive rest.",
-    image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=75&w=720&auto=format&fit=crop",
+    title: "South Island Journeys",
+    body: "Transform long-distance travel across New Zealand into unhurried, restorative time in the cabin.",
+    image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=1080&auto=format&fit=crop",
     href: "/services",
   },
   {
     category: "Enterprise Solutions",
-    title: "Corporate travel, simplified.",
-    body: "A centralized executive platform for delegations, events, and travel directors to book.",
-    image: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=75&w=720&auto=format&fit=crop",
+    title: "Corporate & Private Clients",
+    body: "A discreet, centralized executive chauffeur service for delegations, private events, and travel directors.",
+    image: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=80&w=1080&auto=format&fit=crop",
     href: "/services",
   },
 ];
 
 export function ServicesSection({ services }: { services?: ServiceCardData[] }) {
-  const [selectedService, setSelectedService] = useState<ServiceCardData | null>(null);
+  const [bookingService, setBookingService] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const easeEditorial = [0.22, 1, 0.36, 1] as const;
   const cards = services && services.length > 0 ? services : SERVICE_CARDS;
 
   return (
     <>
       <section
         id="services"
-        className="services-section relative z-20 py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#0B0E14] text-white border-b border-white/10 overflow-hidden"
+        className="services-section relative z-20 py-24 lg:py-32 px-6 sm:px-10 lg:px-16 bg-[#E4EEEC] text-[#16211E] border-b border-[#1F4D3F]/10 overflow-hidden"
       >
-        {/* Subtle Ambient Radial Highlight */}
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[450px] pointer-events-none -z-10"
-          style={{
-            background: "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(15, 99, 189, 0.12), transparent 70%)",
-          }}
-          aria-hidden="true"
-        />
-
-        <div className="max-w-7xl mx-auto">
-          {/* Headline Block */}
-          <div className="services-heading-block text-center mx-auto max-w-3xl mb-14 sm:mb-18">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#C5A059] mb-4">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>The Bond Experience</span>
-            </div>
-            <h2 className="services-title font-editorial text-4xl sm:text-6xl md:text-7xl font-normal text-white tracking-tight leading-tight">
+        <div className="max-w-6xl mx-auto">
+          {/* Editorial Centered Header */}
+          <div className="services-heading-block text-center mx-auto max-w-2xl mb-16 sm:mb-20 lg:mb-24">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#1F4D3F] mb-3.5">
+              Our Services
+            </span>
+            <h2 className="services-title font-editorial text-3xl sm:text-4xl lg:text-[46px] font-medium text-[#1F4D3F] tracking-[-0.01em] leading-[1.14]">
               The art of arriving well.
             </h2>
-            <p className="services-subtitle mt-3 sm:mt-4 text-base sm:text-xl text-[#94A3B8] font-light max-w-xl mx-auto">
+            <p className="services-subtitle mt-4 text-[15px] sm:text-base text-[#33453F] font-normal leading-[1.7] tracking-[0.008em] max-w-xl mx-auto">
               Effortless journeys, tailored to the demands of discerning travelers.
             </p>
           </div>
 
-          {/* 4-Card Luxury Responsive Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-6 lg:gap-6">
-            {cards.map((card, idx) => (
-              <div
-                key={idx}
-                className="bg-[#131922]/85 hover:bg-[#1A222E] border border-white/10 hover:border-[#C5A059]/40 rounded-2xl p-4 sm:p-5 flex flex-col justify-between group transition-all duration-300 shadow-xl hover:-translate-y-1"
-              >
-                <div>
-                  {/* Service Preview Image with Subtle Vignette */}
-                  <div className="w-full h-[220px] sm:h-[240px] rounded-xl overflow-hidden mb-5 relative bg-black/40">
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-                  </div>
+          {/* Alternating 2-Column Editorial Rows */}
+          <div className="space-y-16 sm:space-y-24 lg:space-y-28">
+            {cards.map((card, idx) => {
+              const isImageLeft = idx % 2 === 1;
 
-                  {/* Clean Text Hierarchy */}
-                  <div className="px-1">
-                    <span className="text-[11px] font-semibold text-[#C5A059] uppercase tracking-wider block mb-1.5">
-                      {card.category}
-                    </span>
-                    <h3 className="text-xl sm:text-2xl font-editorial font-normal text-white tracking-tight mb-2.5">
+              return (
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 sm:gap-10 lg:gap-16 xl:gap-20 group"
+                >
+                  {/* Text Column (second on mobile, alternating on desktop) */}
+                  <motion.div
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 22 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.22 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.72,
+                      delay: prefersReducedMotion ? 0 : 0.08,
+                      ease: easeEditorial,
+                    }}
+                    className={`order-2 flex flex-col items-start max-w-md ${
+                      isImageLeft ? "lg:order-2 lg:pl-4" : "lg:order-1 lg:pr-4"
+                    }`}
+                  >
+                    <ServiceSticker label={`${card.category} ${card.title}`} className="mb-4" />
+                    <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-editorial font-medium text-[#1F4D3F] tracking-[-0.005em] leading-[1.22] mb-3.5">
                       {card.title}
                     </h3>
-                    <p className="text-sm font-light leading-relaxed text-[#94A3B8] mb-6">
+                    <p className="text-[14.5px] sm:text-[15px] font-normal leading-[1.7] tracking-[0.008em] text-[#33453F] mb-7">
                       {card.body}
                     </p>
-                  </div>
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => setBookingService(card.title)}
+                      className="inline-flex items-center gap-2.5 h-11 px-7 rounded-none bg-[#1F4D3F] hover:bg-[#173B30] text-[#DDE8E7] text-[11px] font-semibold uppercase tracking-[0.18em] transition-[background-color,box-shadow,transform] duration-200 hover:shadow-[0_10px_24px_rgba(31,77,63,0.22)] active:scale-[0.98] cursor-pointer"
+                    >
+                      <span>Arrange Your Journey</span>
+                      <ArrowRight
+                        className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </motion.div>
 
-                {/* Bottom Action Pill Button */}
-                <div className="px-1 pt-2 border-t border-white/5">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedService(card)}
-                    className="inline-flex items-center gap-2 border border-white/20 hover:border-[#C5A059] text-white hover:text-[#C5A059] rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer bg-white/5 hover:bg-white/10"
+                  {/* Image Column (first on mobile, alternating on desktop) */}
+                  <motion.div
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 1 }
+                        : { opacity: 0, y: 18, clipPath: "inset(6% 0% 0% 0%)" }
+                    }
+                    whileInView={
+                      prefersReducedMotion
+                        ? { opacity: 1 }
+                        : { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }
+                    }
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.85,
+                      ease: easeEditorial,
+                    }}
+                    className={`order-1 w-full ${
+                      isImageLeft ? "lg:order-1" : "lg:order-2"
+                    }`}
                   >
-                    <span>Learn more</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </button>
+                    <div className="w-full aspect-[16/10] overflow-hidden rounded-none bg-[#141C1A]/10 outline outline-1 -outline-offset-1 outline-black/10">
+                      <motion.img
+                        src={card.image}
+                        alt={card.title}
+                        initial={prefersReducedMotion ? { scale: 1 } : { scale: 1.07 }}
+                        whileInView={{ scale: 1 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{
+                          duration: prefersReducedMotion ? 0 : 0.95,
+                          ease: easeEditorial,
+                        }}
+                        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  </motion.div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          <div className="mt-10 sm:mt-12 flex justify-center">
+          {/* Bottom View All Services Link */}
+          <div className="mt-16 sm:mt-20 pt-10 border-t border-[#1F4D3F]/12 flex justify-center">
             <Link
               href="/services"
-              className="min-h-[48px] px-8 py-3.5 rounded-full bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] text-sm font-semibold inline-flex items-center gap-2.5 transition-all shadow-lg shadow-[#C5A059]/20 hover:-translate-y-0.5 active:scale-95 group"
+              className="inline-flex items-center gap-2.5 border-b border-[#1F4D3F]/40 hover:border-[#1F4D3F] pb-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#1F4D3F] transition-colors group"
             >
-              <span>View Services</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              <span>Explore All Chauffeur Services</span>
+              <ArrowRight
+                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Service Detail Modal */}
-      <ServiceDetailModal
-        service={selectedService}
-        isOpen={!!selectedService}
-        onClose={() => setSelectedService(null)}
-      />
+      {bookingService && (
+        <BookRideModal
+          isOpen={!!bookingService}
+          onClose={() => setBookingService(null)}
+          defaultService={bookingService || undefined}
+        />
+      )}
     </>
   );
 }

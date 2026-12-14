@@ -1,58 +1,40 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import dynamic from "next/dynamic";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  Plane,
-  Briefcase,
-  Clock,
-  Navigation,
-  Mountain,
-  Sparkles,
-  Check,
-  X,
-  Calendar,
-  Send,
-  MessageSquare,
-  CheckCircle2,
-  Gift,
-  Gem,
-  Package,
-  ShieldCheck,
   ArrowRight,
-  ChevronDown,
+  X,
+  Send,
+  CheckCircle2,
 } from "lucide-react";
 import { useLenis } from "lenis/react";
 import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { FadeIn } from "@/components/ui/FadeIn";
-import { BookRideModal } from "@/components/ui/BookRideModal";
+import { ServiceSticker } from "@/components/ui/ServiceSticker";
+import type { DeliveryContent, FooterContent } from "@/lib/siteContent";
+
+const Footer = dynamic(() => import("@/components/layout/Footer"));
+const BookRideModal = dynamic(
+  () => import("@/components/ui/BookRideModal").then((m) => m.BookRideModal),
+  { ssr: false }
+);
 
 interface CoreService {
-  number: string;
   id: string;
   title: string;
-  subtitle: string;
+  description: string;
   image: string;
-  icon: React.ElementType;
   items: string[];
 }
 
-interface DeliveryServiceCard {
+interface SimpleDeliveryService {
   id: string;
-  eyebrow: string;
   title: string;
   description: string;
   tagline: string;
-  image: string;
-  imageAlt: string;
   ctaLabel: string;
   modalService: string;
-  eyebrowIcon: React.ElementType;
-  highlights: {
-    icon: React.ElementType;
-    text: string;
-  }[];
 }
 
 interface ServicesHeroConfig {
@@ -65,152 +47,130 @@ interface ServicesHeroConfig {
 
 const CORE_SERVICES: CoreService[] = [
   {
-    number: "01",
     id: "private-arrival-departure",
     title: "Private Arrival & Departure",
-    subtitle: "Airport and accommodation transfers",
-    image: "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=800",
-    icon: Plane,
+    description:
+      "Seamless meet-and-greet at Queenstown, Auckland, Christchurch, Wellington, and private jet terminals, with live flight tracking and complimentary waiting time.",
+    image:
+      "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=1080",
     items: [
-      "Private Airport Transfers",
+      "Private Airport & Inter-Airport Transfers",
       "Meet & Greet Arrivals",
-      "Hotel & Residence Transfers",
-      "Departure Transfers",
-      "Inter-Airport Transfers",
+      "Hotel & Private Residence Transfers",
     ],
   },
   {
-    number: "02",
     id: "executive-corporate-mobility",
     title: "Executive & Corporate Mobility",
-    subtitle: "Business and professional transportation",
+    description:
+      "Discreet, punctual ground transport tailored for executives, visiting delegations, roadshows, and corporate travel directors across New Zealand.",
     image: "/sedan.webp",
-    icon: Briefcase,
     items: [
-      "Executive Chauffeur Service",
+      "Executive Chauffeur & Roadshows",
       "Corporate Travel Accounts",
-      "Executive Roadshows",
-      "Business Meeting Transfers",
       "VIP Guest & Delegation Transport",
     ],
   },
   {
-    number: "03",
     id: "chauffeur-at-your-disposal",
     title: "Chauffeur at Your Disposal",
-    subtitle: "Hourly and dedicated private hire",
-    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?q=75&w=800&auto=format&fit=crop",
-    icon: Clock,
+    description:
+      "One dedicated chauffeur, entirely on your schedule — for back-to-back meetings, private dining, multi-stop appointments, and unhurried days.",
+    image:
+      "https://images.unsplash.com/photo-1563720223185-11003d516935?q=80&w=1080&auto=format&fit=crop",
     items: [
-      "Hourly Chauffeur",
-      "Half-Day Private Hire",
-      "Full-Day Private Hire",
+      "Hourly, Half-Day & Full-Day Charter",
       "Dedicated Chauffeur Standby",
-      "Multi-Stop Appointments",
+      "Flexible Multi-Stop Itineraries",
     ],
   },
   {
-    number: "04",
     id: "intercity-private-journeys",
     title: "Intercity & Private Journeys",
-    subtitle: "Long-distance private transportation",
-    image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=75&w=800&auto=format&fit=crop",
-    icon: Navigation,
+    description:
+      "Transform long-distance travel between New Zealand’s cities and alpine regions into quiet, restorative time in the cabin.",
+    image:
+      "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=1080&auto=format&fit=crop",
     items: [
-      "City-to-City Journeys",
-      "Christchurch to Queenstown",
-      "Christchurch to Aoraki / Mount Cook",
-      "Queenstown to Wānaka",
-      "Multi-Destination Transfers",
+      "Christchurch to Queenstown & Aoraki / Mount Cook",
+      "Queenstown to Wānaka & Southern Lakes",
+      "Bespoke Multi-Destination Transfers",
     ],
   },
   {
-    number: "05",
     id: "private-excursions-bespoke-journeys",
     title: "Private Excursions & Bespoke Journeys",
-    subtitle: "Curated experiences across New Zealand",
-    image: "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?q=75&w=800&auto=format&fit=crop",
-    icon: Mountain,
+    description:
+      "Curated single-day and multi-day private touring across the South and North Islands, paced entirely around your preferences.",
+    image:
+      "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?q=80&w=1080&auto=format&fit=crop",
     items: [
-      "Private Day Excursions",
-      "Scenic Touring",
-      "Multi-Day Private Journeys",
-      "Tailored South Island Itineraries",
-      "Private Sightseeing",
+      "Private Scenic Day Excursions",
+      "Multi-Day South Island Itineraries",
+      "Luxury Lodge & Winery Touring",
     ],
   },
   {
-    number: "06",
     id: "private-lifestyle-special-occasions",
     title: "Private Lifestyle & Special Occasions",
-    subtitle: "Personal arrangements and special travel requirements",
-    image: "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?q=75&w=800&auto=format&fit=crop",
-    icon: Sparkles,
+    description:
+      "Thoughtful, attentive chauffeur arrangements for weddings, private celebrations, wellness retreats, dining, and family travel.",
+    image:
+      "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?q=80&w=1080&auto=format&fit=crop",
     items: [
-      "Wedding & Celebration Chauffeur",
-      "Private Event Transportation",
-      "Family & School Transfers",
-      "Dining & Shopping Chauffeur",
-      "Wellness & Retreat Transfers",
+      "Wedding & Private Event Chauffeur",
+      "Dining, Shopping & Retreat Transfers",
+      "Family & Personal Travel Arrangements",
     ],
   },
 ];
 
-const DELIVERY_SERVICES: DeliveryServiceCard[] = [
+const DELIVERY_SERVICES: SimpleDeliveryService[] = [
   {
     id: "moments-by-bond",
-    eyebrow: "Beyond the Journey",
     title: "Moments by Bond",
     description:
-      "Flowers, anniversary surprises, birthday gifts, hotel welcome arrangements, and personalised deliveries.",
+      "Flowers, anniversary surprises, birthday gifts, hotel welcome arrangements, and personalised hand-deliveries arranged with quiet care.",
     tagline: "A personal gesture, beautifully delivered.",
-    image: "/moments.jpg",
-    imageAlt: "Moments by Bond floral arrangements and bespoke gift deliveries",
     ctaLabel: "Curate a Special Delivery",
     modalService: "Moments by Bond — Bespoke Delivery",
-    eyebrowIcon: Sparkles,
-    highlights: [
-      { icon: Gift, text: "Beautiful bouquets, gifts, and special deliveries" },
-      { icon: Briefcase, text: "Hand-delivered with elegance and personalisation" },
-      { icon: Gem, text: "Ideal for anniversaries, surprises, or when words aren’t enough" },
-    ],
   },
   {
     id: "bond-private-delivery",
-    eyebrow: "Personal Collection & Delivery",
     title: "Bond Private Delivery",
     description:
       "Personal collection and white-glove door-to-door delivery for confidential documents, luggage, boutique purchases, and high-value items.",
     tagline: "Collected personally. Delivered with total discretion.",
-    image: "/lifestyle.webp",
-    imageAlt: "Bond Private Delivery chauffeur-assisted collection and hand-to-hand delivery",
     ctaLabel: "Arrange Private Delivery",
     modalService: "Bond Private Delivery",
-    eyebrowIcon: Package,
-    highlights: [
-      { icon: Package, text: "Direct personal collection and hand-to-hand delivery" },
-      { icon: ShieldCheck, text: "Documents, luggage, luxury retail & high-value items" },
-      { icon: Clock, text: "Live dispatch updates by vetted Bond chauffeurs" },
-    ],
   },
 ];
 
 export default function ServicesClient({
-  heroConfig,
+  heroConfig: _heroConfig,
+  services,
+  deliveryContent,
+  footerContent,
 }: {
   heroConfig?: ServicesHeroConfig | null;
+  services?: CoreService[];
+  deliveryContent?: DeliveryContent;
+  footerContent?: FooterContent;
 }) {
-  const heroMediaType = heroConfig?.mediaType === "video" ? "video" : "image";
-  const heroMediaUrl = heroConfig?.mediaUrl || "/images/services-hero-bg.jpg";
-  const heroSubheadline =
-    heroConfig?.subheadline ||
-    "Where your time is honoured, your comfort is curated, and every journey across New Zealand is quietly exceptional.";
-
-  const [expandedServiceId, setExpandedServiceId] = useState<string | null>(null);
+  void _heroConfig;
+  const serviceList = services && services.length > 0 ? services : CORE_SERVICES;
+  const deliveryEyebrow = deliveryContent?.eyebrow || "Thoughtful Details";
+  const deliveryTitle = deliveryContent?.title || "Beyond the Journey.";
+  const deliveryItems =
+    deliveryContent?.items && deliveryContent.items.length > 0
+      ? deliveryContent.items
+      : DELIVERY_SERVICES;
   const [bookModalOpen, setBookModalOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState<string | undefined>(undefined);
   const [askDrawerOpen, setAskDrawerOpen] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+
+  const easeEditorial = [0.22, 1, 0.36, 1] as const;
 
   const handleOpenBooking = (serviceTitle?: string) => {
     setPreselectedService(serviceTitle || "Private Arrival & Departure");
@@ -218,357 +178,249 @@ export default function ServicesClient({
   };
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#0B0E14] text-white w-full max-w-full overflow-x-clip">
+    <main className="min-h-screen flex flex-col bg-[#E4EEEC] text-[#16211E] w-full max-w-full overflow-x-clip">
       <Navbar />
 
-      {/* 1. Clean Hero */}
-      <section className="relative isolate w-full min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] flex items-end pt-36 sm:pt-44 lg:pt-52 pb-14 sm:pb-20 overflow-hidden">
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
-          {heroMediaType === "video" ? (
-            <video
-              src={heroMediaUrl}
-              poster={heroConfig?.posterUrl || "/images/services-hero-bg.jpg"}
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="w-full h-full object-cover object-[72%_20%] sm:object-[68%_20%] lg:object-[center_20%]"
-            />
-          ) : (
-            <img
-              src={heroMediaUrl}
-              alt="Bond Chauffeur New Zealand"
-              className="w-full h-full object-cover object-[72%_20%] sm:object-[68%_20%] lg:object-[center_20%]"
-              fetchPriority="high"
-              loading="eager"
-              decoding="async"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = "/hero-bg.webp";
-              }}
-            />
-          )}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to right, rgba(11, 14, 20, 0.82) 0%, rgba(11, 14, 20, 0.56) 42%, rgba(11, 14, 20, 0.14) 72%, rgba(11, 14, 20, 0.05) 100%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to bottom, rgba(11, 14, 20, 0.45) 0%, rgba(11, 14, 20, 0) 24%, rgba(11, 14, 20, 0) 68%, rgba(11, 14, 20, 0.78) 90%, #0B0E14 100%)",
-            }}
-          />
-        </div>
+      {/* Solid Dark Forest Header Backdrop for Fixed Navbar */}
+      <div className="w-full h-20 sm:h-24 bg-[#141C1A] shrink-0" aria-hidden="true" />
 
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full relative z-10">
-          <FadeIn>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 mb-6">
-              <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#C5A059]">
-                Signature Offerings
-              </span>
-            </div>
-
-            <h1 className="text-4xl sm:text-6xl md:text-[68px] lg:text-[74px] font-editorial font-light tracking-tight leading-[1.06] text-white max-w-4xl mb-6">
-              {heroConfig?.headline ? (
-                heroConfig.headline
-              ) : (
-                <>
-                  What we curate, <br />
-                  <span className="font-semibold text-[#C5A059]">discreetly</span>.
-                </>
-              )}
+      {/* 1. Six Core Services — Alternating 2-Column Editorial Layout (matching Homepage) */}
+      <section
+        aria-label="Core chauffeur services"
+        className="w-full py-16 sm:py-24 lg:py-28 px-6 sm:px-10 lg:px-16 bg-[#E4EEEC] text-[#16211E] border-b border-[#1F4D3F]/10"
+      >
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: easeEditorial }}
+            className="text-center mx-auto max-w-2xl mb-16 sm:mb-20 lg:mb-24"
+          >
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#1F4D3F] mb-3.5">
+              Our Services
+            </span>
+            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[48px] font-medium text-[#1F4D3F] tracking-[-0.01em] leading-[1.14]">
+              Private Mobility, Thoughtfully Arranged.
             </h1>
+          </motion.div>
 
-            <p className="text-base sm:text-xl leading-relaxed font-light text-[#CBD5E1] max-w-2xl">
-              {heroSubheadline}
-            </p>
-          </FadeIn>
-        </div>
-      </section>
+          <div className="space-y-16 sm:space-y-24 lg:space-y-28">
+            {serviceList.map((service, idx) => {
+              const isImageLeft = idx % 2 === 1;
 
-      {/* Hairline Section Divider */}
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full mb-12 sm:mb-16">
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-      </div>
-
-      {/* 2. Six Core Chauffeur Services (Expandable on Click) */}
-      <section aria-label="Core chauffeur services" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full mb-16 sm:mb-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-          {CORE_SERVICES.map((service) => {
-            const IconComp = service.icon;
-            const isExpanded = expandedServiceId === service.id;
-
-            return (
-              <article
-                key={service.id}
-                className={`group rounded-2xl border bg-[#11161F] overflow-hidden flex flex-col transition-colors duration-300 shadow-xl ${
-                  isExpanded
-                    ? "border-[#C5A059]/60"
-                    : "border-white/10 hover:border-[#C5A059]/40"
-                }`}
-              >
-                {/* Initially visible: Full-bleed photograph with gradual modern fade */}
-                <button
-                  type="button"
-                  aria-expanded={isExpanded}
-                  aria-controls={`service-details-${service.id}`}
-                  onClick={() =>
-                    setExpandedServiceId(isExpanded ? null : service.id)
-                  }
-                  className="relative block w-full aspect-[4/3] sm:aspect-[16/11] text-left cursor-pointer focus-visible:outline-none overflow-hidden bg-[#11161F]"
+              return (
+                <article
+                  key={service.id}
+                  className="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 sm:gap-10 lg:gap-16 xl:gap-20 group"
                 >
-                  <img
-                    src={service.image}
-                    alt={service.title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    loading="lazy"
-                    decoding="async"
-                  />
-
-                  {/* Multi-stop gradual opacity fade into #11161F */}
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                      background:
-                        "linear-gradient(to bottom, rgba(17, 22, 31, 0) 0%, rgba(17, 22, 31, 0.04) 35%, rgba(17, 22, 31, 0.28) 58%, rgba(17, 22, 31, 0.72) 78%, rgba(17, 22, 31, 0.96) 93%, #11161F 100%)",
+                  {/* Text Column: second on mobile, alternating on desktop */}
+                  <motion.div
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 22 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.22 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.72,
+                      delay: prefersReducedMotion ? 0 : 0.08,
+                      ease: easeEditorial,
                     }}
-                    aria-hidden="true"
-                  />
+                    className={`order-2 flex flex-col items-start max-w-md ${
+                      isImageLeft ? "lg:order-2 lg:pl-4" : "lg:order-1 lg:pr-4"
+                    }`}
+                  >
+                    <ServiceSticker label={service.title} className="mb-4" />
+                    <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-editorial font-medium text-[#1F4D3F] tracking-[-0.005em] leading-[1.22] mb-3.5">
+                      {service.title}
+                    </h3>
+                    <p className="text-[14.5px] sm:text-[15px] font-normal leading-[1.7] tracking-[0.008em] text-[#33453F] mb-5">
+                      {service.description}
+                    </p>
 
-                  {/* Top-right subtle icon badge */}
-                  <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#0B0E14]/45 backdrop-blur-md border border-white/15 flex items-center justify-center text-[#C5A059]">
-                    <IconComp className="w-4 h-4" aria-hidden="true" />
-                  </div>
+                    <ul className="space-y-1.5 mb-7 border-l border-[#1F4D3F]/25 pl-4">
+                      {service.items.map((item) => (
+                        <li
+                          key={item}
+                          className="text-xs sm:text-sm text-[#4A5B56] font-normal leading-snug"
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
 
-                  {/* Bottom anchored title & expand trigger */}
-                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-3">
-                    <div>
-                      <span className="text-[11px] font-semibold tracking-[0.22em] text-[#C5A059] block mb-1">
-                        {service.number}
-                      </span>
-                      <h2 className="text-xl sm:text-[22px] font-editorial font-normal text-white leading-snug">
-                        {service.title}
-                      </h2>
-                    </div>
-
-                    <div
-                      className={`w-9 h-9 rounded-full backdrop-blur-md border flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                        isExpanded
-                          ? "bg-[#C5A059]/20 border-[#C5A059]/50 text-[#C5A059]"
-                          : "bg-white/10 border-white/15 text-white/80 group-hover:text-white"
-                      }`}
+                    <button
+                      type="button"
+                      onClick={() => handleOpenBooking(service.title)}
+                      className="inline-flex items-center gap-2.5 h-11 px-7 rounded-none bg-[#1F4D3F] hover:bg-[#173B30] text-[#DDE8E7] text-[11px] font-semibold uppercase tracking-[0.18em] transition-[background-color,box-shadow,transform] duration-200 hover:shadow-[0_10px_24px_rgba(31,77,63,0.22)] active:scale-[0.98] cursor-pointer"
                     >
-                      <ChevronDown
-                        className={`w-4 h-4 transition-transform duration-300 ${
-                          isExpanded ? "rotate-180" : ""
-                        }`}
+                      <span>Arrange Your Journey</span>
+                      <ArrowRight
+                        className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
                         aria-hidden="true"
                       />
+                    </button>
+                  </motion.div>
+
+                  {/* Image Column: first on mobile, alternating on desktop */}
+                  <motion.div
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 1 }
+                        : { opacity: 0, y: 18, clipPath: "inset(6% 0% 0% 0%)" }
+                    }
+                    whileInView={
+                      prefersReducedMotion
+                        ? { opacity: 1 }
+                        : { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }
+                    }
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.85,
+                      ease: easeEditorial,
+                    }}
+                    className={`order-1 w-full ${
+                      isImageLeft ? "lg:order-1" : "lg:order-2"
+                    }`}
+                  >
+                    <div className="w-full aspect-[16/10] overflow-hidden rounded-none bg-[#141C1A]/10 outline outline-1 -outline-offset-1 outline-black/10">
+                      <motion.img
+                        src={service.image}
+                        alt={service.title}
+                        initial={prefersReducedMotion ? { scale: 1 } : { scale: 1.07 }}
+                        whileInView={{ scale: 1 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{
+                          duration: prefersReducedMotion ? 0 : 0.95,
+                          ease: easeEditorial,
+                        }}
+                        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </div>
-                  </div>
-                </button>
-
-                {/* Expandable Details Panel */}
-                <AnimatePresence initial={false}>
-                  {isExpanded && (
-                    <motion.div
-                      id={`service-details-${service.id}`}
-                      initial={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                      animate={shouldReduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-                      exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                      transition={
-                        shouldReduceMotion
-                          ? { duration: 0.12 }
-                          : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
-                      }
-                      className="overflow-hidden bg-[#11161F]"
-                    >
-                      <div className="px-5 sm:px-6 pt-1 pb-6">
-                        <p className="text-sm text-[#94A3B8] font-light">
-                          {service.subtitle}
-                        </p>
-
-                        <div className="h-px bg-white/10 my-4" />
-
-                        <ul className="space-y-2.5">
-                          {service.items.map((item) => (
-                            <li
-                              key={item}
-                              className="flex items-start gap-2.5 text-sm text-white/85 leading-snug"
-                            >
-                              <Check
-                                className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5"
-                                aria-hidden="true"
-                              />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="mt-6 pt-4 border-t border-white/10">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenBooking(service.title)}
-                            className="min-h-[44px] w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#C5A059] text-white hover:text-[#0B0E14] border border-white/10 hover:border-[#C5A059] text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer"
-                          >
-                            <span>Arrange {service.title}</span>
-                            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 3. 50% / 50% Split Signature Delivery Services */}
-      <section aria-label="Bespoke delivery services" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full mb-16 sm:mb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {DELIVERY_SERVICES.map((card) => {
-            const EyebrowIcon = card.eyebrowIcon;
-            return (
-              <article
-                key={card.id}
-                className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-[#11161F] flex flex-col justify-between min-h-[460px] group isolate shadow-2xl"
-              >
-                {/* Background photograph with crisp contrast scrim */}
-                <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
-                  <img
-                    src={card.image}
-                    alt={card.imageAlt}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/90 to-[#0B0E14]/45" />
-                </div>
-
-                {/* Top Eyebrow */}
-                <div className="relative z-10 p-6 sm:p-8 pb-0">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B0E14]/75 border border-white/15">
-                    <EyebrowIcon className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
-                    <span className="text-[10px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-white/95">
-                      {card.eyebrow}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Bottom Content & Highlights */}
-                <div className="relative z-10 p-6 sm:p-8 pt-10 flex flex-col">
-                  <h2 className="text-2xl sm:text-3xl font-editorial font-normal text-white tracking-tight">
-                    {card.title}
-                  </h2>
-
-                  <p className="text-sm text-[#CBD5E1] font-light leading-relaxed mt-2.5 max-w-xl">
-                    {card.description}
-                  </p>
-
-                  <p className="text-xs sm:text-sm font-medium italic text-[#C5A059] mt-2 mb-5">
-                    {card.tagline}
-                  </p>
-
-                  <div className="space-y-2.5">
-                    {card.highlights.map((highlight) => {
-                      const HighlightIcon = highlight.icon;
-                      return (
-                        <div
-                          key={highlight.text}
-                          className="flex items-center gap-3 p-2.5 rounded-xl bg-[#0B0E14]/75 border border-white/10"
-                        >
-                          <div className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-[#C5A059] shrink-0">
-                            <HighlightIcon className="w-4 h-4" aria-hidden="true" />
-                          </div>
-                          <span className="text-xs sm:text-sm text-white/90 leading-snug">
-                            {highlight.text}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 pt-6">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenBooking(card.modalService)}
-                      className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <span>{card.ctaLabel}</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setAskDrawerOpen(true)}
-                      className="min-h-[44px] px-5 py-2.5 rounded-full border border-white/25 hover:border-white/50 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <MessageSquare className="w-4 h-4 text-[#C5A059]" aria-hidden="true" />
-                      <span>Ask Concierge</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 4. Direct Concierge CTA Banner */}
-      <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full pb-20">
-        <div className="p-6 sm:p-10 rounded-3xl bg-[#11161F] border border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-2xl">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#C5A059] mb-1.5">
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Bespoke Concierge Dispatch</span>
-            </div>
-            <h2 className="font-editorial text-2xl sm:text-3xl text-white font-normal">
-              Ready to curate your New Zealand journey?
-            </h2>
-            <p className="text-sm text-[#94A3B8] font-light mt-1">
-              Direct booking with all-inclusive fixed pricing, or connect with our 24/7 concierge.
-            </p>
+                  </motion.div>
+                </article>
+              );
+            })}
           </div>
+        </div>
+      </section>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setAskDrawerOpen(true)}
-              className="min-h-[44px] px-6 py-3 rounded-full border border-white/25 hover:border-white/50 text-white hover:bg-white/10 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
-            >
-              Ask a Question
-            </button>
+      {/* 3. Thoughtful Details — Moments by Bond & Bond Private Delivery (Minimal & Sharp) */}
+      <section
+        aria-label="Bespoke delivery services"
+        className="w-full py-20 lg:py-28 px-6 sm:px-10 lg:px-16 bg-[#F6F9F8] text-[#16211E] border-b border-[#1F4D3F]/10"
+      >
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: easeEditorial }}
+            className="max-w-xl mb-14 lg:mb-16"
+          >
+            <span className="block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-[#1F4D3F] mb-3.5">
+              {deliveryEyebrow}
+            </span>
+            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-[#1F4D3F] tracking-tight leading-[1.12]">
+              {deliveryTitle}
+            </h2>
+          </motion.div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
+            {deliveryItems.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.72,
+                  delay: prefersReducedMotion ? 0 : idx * 0.12,
+                  ease: easeEditorial,
+                }}
+                className="border-t border-[#1F4D3F] pt-7 flex flex-col items-start justify-between"
+              >
+                <div>
+                  <h3 className="text-2xl sm:text-[26px] font-editorial font-normal text-[#1F4D3F] tracking-tight mb-3">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm sm:text-[15px] text-[#33453F] font-light leading-relaxed mb-3">
+                    {item.description}
+                  </p>
+                  <p className="text-xs sm:text-sm italic text-[#4A5B56] mb-7">
+                    {item.tagline}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenBooking(item.modalService)}
+                  className="inline-flex items-center gap-2 border-b border-[#1F4D3F]/40 hover:border-[#1F4D3F] pb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1F4D3F] transition-colors cursor-pointer group"
+                >
+                  <span>{item.ctaLabel}</span>
+                  <ArrowRight
+                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </button>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Clean Concierge CTA Band */}
+      <section className="w-full py-20 lg:py-24 px-6 sm:px-10 lg:px-16 bg-[#141C1A] text-[#F6F9F8] border-b border-[#DDE8E7]/12">
+        <motion.div
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.72, ease: easeEditorial }}
+          className="max-w-3xl mx-auto text-center"
+        >
+          <span className="block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-[#DDE8E7] mb-4">
+            Private Concierge · 24/7
+          </span>
+          <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#F6F9F8] tracking-tight leading-[1.12] mb-4">
+            Your Journey Begins Here.
+          </h2>
+          <p className="text-sm sm:text-base text-[#B7C8C4] font-light max-w-xl mx-auto leading-relaxed mb-8">
+            Direct booking with all-inclusive fixed pricing, or speak directly with our 24/7 private concierge.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => handleOpenBooking()}
-              className="min-h-[44px] px-7 py-3 rounded-full bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+              className="h-12 px-8 rounded-none bg-[#DDE8E7] hover:bg-white text-[#141C1A] text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center gap-2.5 transition-colors cursor-pointer active:scale-[0.98]"
             >
-              <Calendar className="w-4 h-4" aria-hidden="true" />
               <span>Arrange Your Journey</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAskDrawerOpen(true)}
+              className="h-12 px-8 rounded-none border border-[#DDE8E7]/60 hover:border-[#DDE8E7] bg-transparent hover:bg-[#DDE8E7]/10 text-[#DDE8E7] text-xs font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer active:scale-[0.98]"
+            >
+              Ask Concierge
             </button>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {askDrawerOpen && (
         <AskConciergeDrawer onClose={() => setAskDrawerOpen(false)} />
       )}
 
-      <Footer />
+      <Footer content={footerContent} />
 
-      <BookRideModal
-        isOpen={bookModalOpen}
-        onClose={() => setBookModalOpen(false)}
-        defaultService={preselectedService}
-      />
+      {bookModalOpen && (
+        <BookRideModal
+          isOpen={bookModalOpen}
+          onClose={() => setBookModalOpen(false)}
+          defaultService={preselectedService}
+        />
+      )}
     </main>
   );
 }
@@ -633,17 +485,17 @@ function AskConciergeDrawer({ onClose }: { onClose: () => void }) {
       <div className="fixed inset-0 bg-black/75 backdrop-blur-md" onClick={onClose} />
 
       <div
-        className="relative w-full max-w-md h-full bg-[#0B0E14] border-l border-white/15 p-6 sm:p-8 shadow-2xl z-10 flex flex-col justify-between overflow-y-auto text-white"
+        className="relative w-full max-w-md h-full bg-[#141C1A] border-l border-[#DDE8E7]/15 p-6 sm:p-8 shadow-2xl z-10 flex flex-col justify-between overflow-y-auto text-[#F6F9F8]"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
-          <div className="flex items-center justify-between pb-6 border-b border-white/10 mb-8">
-            <span className="font-serif text-lg text-white">Bond Chauffeur Concierge</span>
+          <div className="flex items-center justify-between pb-6 border-b border-[#DDE8E7]/12 mb-8">
+            <span className="font-serif text-lg text-[#F6F9F8]">Bond Chauffeur Concierge</span>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close concierge drawer"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-none bg-[#DDE8E7]/10 hover:bg-[#DDE8E7]/20 text-[#DDE8E7] hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -651,37 +503,39 @@ function AskConciergeDrawer({ onClose }: { onClose: () => void }) {
 
           {isSuccess ? (
             <div className="py-12 text-center space-y-4 animate-in fade-in zoom-in-95 duration-300">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/30">
+              <div className="w-16 h-16 rounded-full bg-[#1F4D3F]/40 text-[#DDE8E7] flex items-center justify-center mx-auto border border-[#DDE8E7]/25">
                 <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
               </div>
-              <h3 className="text-2xl font-editorial font-normal text-white">Request Received</h3>
-              <p className="text-sm text-[#94A3B8] leading-relaxed font-light">
+              <h3 className="text-2xl font-editorial font-normal text-[#F6F9F8]">Request Received</h3>
+              <p className="text-sm text-[#B7C8C4] leading-relaxed font-light">
                 Thank you. Our private concierge dispatch team will review your inquiry and reply to{" "}
-                <span className="text-white font-medium">{email}</span> shortly.
+                <span className="text-[#F6F9F8] font-medium">{email}</span> shortly.
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-4 min-h-[44px] px-8 py-2.5 rounded-full bg-[#C5A059] text-[#0B0E14] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                className="mt-4 min-h-[44px] px-8 py-2.5 rounded-none bg-[#DDE8E7] hover:bg-white text-[#141C1A] font-semibold text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer"
               >
                 Close
               </button>
             </div>
           ) : (
             <div>
-              <h2 className="text-3xl sm:text-4xl font-editorial font-normal text-white mb-2">Ask Concierge</h2>
-              <p className="text-xs sm:text-sm text-[#94A3B8] font-light mb-6">
+              <h2 className="text-3xl sm:text-4xl font-editorial font-normal text-[#F6F9F8] mb-2">
+                Ask Concierge
+              </h2>
+              <p className="text-xs sm:text-sm text-[#B7C8C4] font-light mb-6">
                 Have a question, custom itinerary brief, or private delivery request? Ask away.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 {submitError && (
-                  <div className="px-4 py-3 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-200">
+                  <div className="px-4 py-3 rounded-none bg-red-500/15 border border-red-500/30 text-xs text-red-200">
                     {submitError}
                   </div>
                 )}
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#94A3B8] mb-1.5 font-medium">
+                  <label className="block text-xs uppercase tracking-wider text-[#9EB0AC] mb-1.5 font-medium">
                     Your Message / Request *
                   </label>
                   <textarea
@@ -690,12 +544,12 @@ function AskConciergeDrawer({ onClose }: { onClose: () => void }) {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="e.g. Need private airport pickup at Queenstown on Friday with luggage assistance..."
-                    className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 focus:border-[#C5A059] outline-none text-sm text-white placeholder-white/35 resize-none transition-colors"
+                    className="w-full px-4 py-3 rounded-none bg-[#1A2421] border border-[#DDE8E7]/15 focus:border-[#DDE8E7] outline-none text-sm text-[#F6F9F8] placeholder-[#9EB0AC]/60 resize-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#94A3B8] mb-1.5 font-medium">
+                  <label className="block text-xs uppercase tracking-wider text-[#9EB0AC] mb-1.5 font-medium">
                     Email Address *
                   </label>
                   <input
@@ -704,12 +558,12 @@ function AskConciergeDrawer({ onClose }: { onClose: () => void }) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@domain.com"
-                    className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 focus:border-[#C5A059] outline-none text-sm text-white placeholder-white/35 transition-colors"
+                    className="w-full px-4 py-3 rounded-none bg-[#1A2421] border border-[#DDE8E7]/15 focus:border-[#DDE8E7] outline-none text-sm text-[#F6F9F8] placeholder-[#9EB0AC]/60 transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#94A3B8] mb-1.5 font-medium">
+                  <label className="block text-xs uppercase tracking-wider text-[#9EB0AC] mb-1.5 font-medium">
                     Contact Phone (Optional)
                   </label>
                   <input
@@ -717,14 +571,14 @@ function AskConciergeDrawer({ onClose }: { onClose: () => void }) {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+64 21 000 0000"
-                    className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/15 focus:border-[#C5A059] outline-none text-sm text-white placeholder-white/35 transition-colors"
+                    className="w-full px-4 py-3 rounded-none bg-[#1A2421] border border-[#DDE8E7]/15 focus:border-[#DDE8E7] outline-none text-sm text-[#F6F9F8] placeholder-[#9EB0AC]/60 transition-colors"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full min-h-[44px] py-3.5 rounded-full bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] font-semibold text-xs sm:text-sm transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
+                  className="w-full min-h-[44px] py-3.5 rounded-none bg-[#DDE8E7] hover:bg-white text-[#141C1A] font-semibold text-xs uppercase tracking-[0.16em] transition-colors shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
                 >
                   {isSubmitting ? (
                     <span>Sending to Concierge...</span>
@@ -740,7 +594,7 @@ function AskConciergeDrawer({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <div className="pt-6 border-t border-white/10 text-xs text-white/40 flex items-center justify-between">
+        <div className="pt-6 border-t border-[#DDE8E7]/12 text-xs text-[#9EB0AC] flex items-center justify-between">
           <span>Bond Chauffeur Concierge</span>
           <span>Discreet &amp; Secure</span>
         </div>

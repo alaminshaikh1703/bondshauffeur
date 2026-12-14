@@ -1,18 +1,20 @@
+import nextDynamic from "next/dynamic";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { ServicesSection } from "@/components/sections/ServicesSection";
-import { SanctuarySection } from "@/components/sections/SanctuarySection";
 import { StandardsSection } from "@/components/sections/StandardsSection";
-import { FleetSection } from "@/components/fleet/FleetSection";
-import { Footer } from "@/components/layout/Footer";
 import { ScrollEffects } from "@/components/ScrollEffects";
-import MapExpeditions from "@/components/map/MapExpeditions";
 import { prisma } from "@/lib/prisma";
+import { getAllSiteContent } from "@/lib/siteContent";
+
+const FleetSection = nextDynamic(() => import("@/components/fleet/FleetSection"));
+const MapExpeditions = nextDynamic(() => import("@/components/map/MapExpeditions"));
+const Footer = nextDynamic(() => import("@/components/layout/Footer"));
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [heroConfig, homeServices] = await Promise.all([
+  const [heroConfig, homeServices, siteContent] = await Promise.all([
     prisma.heroConfig.findUnique({ where: { pageKey: "home" } }).catch(() => null),
     prisma.service
       .findMany({
@@ -21,6 +23,7 @@ export default async function Home() {
         take: 4,
       })
       .catch(() => []),
+    getAllSiteContent(),
   ]);
 
   const mappedServices = homeServices.map((s) => ({
@@ -32,16 +35,15 @@ export default async function Home() {
   }));
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#0F1319] w-full max-w-full overflow-x-clip">
+    <main className="min-h-screen flex flex-col bg-[#141C1A] w-full max-w-full overflow-x-clip">
       <ScrollEffects />
       <Navbar />
       <Hero config={heroConfig} />
+      <StandardsSection content={siteContent.approach} />
       <ServicesSection services={mappedServices.length > 0 ? mappedServices : undefined} />
-      <SanctuarySection />
-      <StandardsSection />
-      <FleetSection />
-      <MapExpeditions />
-      <Footer />
+      <FleetSection content={siteContent.fleet} />
+      <MapExpeditions content={siteContent.destinations} />
+      <Footer content={siteContent.footer} />
     </main>
   );
 }

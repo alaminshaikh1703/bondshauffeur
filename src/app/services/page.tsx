@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { getAllSiteContent } from "@/lib/siteContent";
 import ServicesClient from "./ServicesClient";
 
 export const dynamic = "force-dynamic";
@@ -29,9 +30,40 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesPage() {
-  const heroConfig = await prisma.heroConfig
-    .findUnique({ where: { pageKey: "services" } })
-    .catch(() => null);
+  const [heroConfig, dbServices, siteContent] = await Promise.all([
+    prisma.heroConfig.findUnique({ where: { pageKey: "services" } }).catch(() => null),
+    prisma.service
+      .findMany({
+        where: { isActive: true },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      })
+      .catch(() => []),
+    getAllSiteContent(),
+  ]);
 
-  return <ServicesClient heroConfig={heroConfig} />;
+  const mappedServices = dbServices.map((s) => {
+    let items: string[] = [];
+    try {
+      const parsed = JSON.parse(s.highlights || "[]");
+      if (Array.isArray(parsed)) items = parsed.map(String).filter(Boolean);
+    } catch {
+      items = [];
+    }
+    return {
+      id: s.slug || s.id,
+      title: s.title,
+      description: s.description || s.subtitle,
+      image: s.imageUrl,
+      items,
+    };
+  });
+
+  return (
+    <ServicesClient
+      heroConfig={heroConfig}
+      services={mappedServices.length > 0 ? mappedServices : undefined}
+      deliveryContent={siteContent.delivery}
+      footerContent={siteContent.footer}
+    />
+  );
 }

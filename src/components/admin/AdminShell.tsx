@@ -9,6 +9,8 @@ import {
   MessageSquare,
   Film,
   Briefcase,
+  CarFront,
+  FileImage,
   Search,
   Code2,
   Users,
@@ -33,6 +35,8 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Leads & Inquiries", href: "/admin/leads", icon: MessageSquare },
   { label: "Hero Media", href: "/admin/hero", icon: Film },
   { label: "Services", href: "/admin/services", icon: Briefcase },
+  { label: "Fleet & Vehicles", href: "/admin/fleet", icon: CarFront },
+  { label: "Page Content & Images", href: "/admin/content", icon: FileImage },
   { label: "SEO Settings", href: "/admin/seo", icon: Search },
   { label: "Verification & Pixels", href: "/admin/integrations", icon: Code2, adminOnly: true },
   { label: "Team & Roles", href: "/admin/users", icon: Users, adminOnly: true },
@@ -69,25 +73,25 @@ export function AdminShell({
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0B0E14] text-white flex flex-col justify-between transition-transform duration-200 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#141C1A] text-white flex flex-col justify-between transition-transform duration-200 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div className="p-5 overflow-y-auto" data-lenis-prevent>
-          <div className="flex items-center justify-between pb-5 mb-5 border-b border-white/10">
+          <div className="flex items-center justify-between pb-5 mb-5 border-b border-[#DDE8E7]/12">
             <Link href="/admin" className="flex items-center gap-2.5">
               <svg
                 viewBox="0 0 246 148"
-                className="h-5 w-auto fill-[#C5A059] shrink-0"
+                className="h-5 w-auto fill-[#DDE8E7] shrink-0"
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path d="M0 0 L173 0 L221 48 L197 72 L246 122 L222 148 L208 148 L231 124 L124 124 L74 74 L183 74 L207 49 L48 48 Z" />
               </svg>
               <div>
-                <div className="text-sm font-semibold tracking-wide text-white leading-none">
+                <div className="text-sm font-semibold tracking-wide text-[#F6F9F8] leading-none">
                   Bond Admin
                 </div>
-                <div className="text-[10px] text-[#C5A059] tracking-widest uppercase mt-0.5">
+                <div className="text-[10px] text-[#DDE8E7]/80 tracking-widest uppercase mt-0.5">
                   Control Panel
                 </div>
               </div>
@@ -117,8 +121,8 @@ export function AdminShell({
                   onClick={() => setSidebarOpen(false)}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors ${
                     active
-                      ? "bg-[#C5A059] text-[#0B0E14] font-semibold shadow-sm"
-                      : "text-white/75 hover:text-white hover:bg-white/10"
+                      ? "bg-[#DDE8E7] text-[#141C1A] font-semibold shadow-sm"
+                      : "text-[#B7C8C4] hover:text-white hover:bg-[#DDE8E7]/10"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -130,14 +134,14 @@ export function AdminShell({
         </div>
 
         {/* Bottom User Card */}
-        <div className="p-4 border-t border-white/10 space-y-2.5">
+        <div className="p-4 border-t border-[#DDE8E7]/12 space-y-2.5">
           <div className="flex items-center gap-2.5 px-2">
-            <div className="w-8 h-8 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#1F4D3F] border border-[#DDE8E7]/30 flex items-center justify-center text-[#DDE8E7] shrink-0">
               <Shield className="w-4 h-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-white truncate">{user.name}</div>
-              <div className="text-[10px] uppercase tracking-wider text-[#C5A059]">
+              <div className="text-xs font-semibold text-[#F6F9F8] truncate">{user.name}</div>
+              <div className="text-[10px] uppercase tracking-wider text-[#DDE8E7]/80">
                 {user.role} · @{user.username}
               </div>
             </div>

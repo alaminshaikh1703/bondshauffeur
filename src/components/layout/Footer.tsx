@@ -2,10 +2,16 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import { ArrowRight, MapPin, PhoneCall } from "lucide-react";
 import { ESCAPE_SITE_URL, SITE_CONTACT, getEscapeDestinationUrl } from "@/config/site";
-import { BookRideModal } from "@/components/ui/BookRideModal";
+import type { FooterContent } from "@/lib/siteContent";
+
+const BookRideModal = dynamic(
+  () => import("@/components/ui/BookRideModal").then((m) => m.BookRideModal),
+  { ssr: false }
+);
 
 interface ForecastDay {
   label: string;
@@ -102,7 +108,19 @@ const TIMELINE_SLICES = [
   { time: "21:00", icon: "cloud-moon" },
 ];
 
-export function Footer() {
+export function Footer({ content }: { content?: FooterContent }) {
+  const bgImage = content?.bgImage || "/travel8.jpg";
+  const eyebrow = content?.eyebrow || "PRIVATE RESERVATIONS";
+  const headline = content?.headline || "Your Chauffeur Awaits.";
+  const description =
+    content?.description ||
+    "Step off the plane into quiet luxury. Lock in your fixed-rate executive transfer or bespoke New Zealand journey in under 60 seconds.";
+  const ctaLabel = content?.ctaLabel || "Reserve Your Chauffeur";
+  const phoneDisplay = content?.phoneDisplay || SITE_CONTACT.phoneDisplay;
+  const phoneHref = content?.phoneHref || SITE_CONTACT.phoneHref;
+  const email = content?.email || SITE_CONTACT.email;
+  const emailHref = content?.emailHref || SITE_CONTACT.emailHref;
+  const locationLabel = content?.locationLabel || "Christchurch, New Zealand";
   const footerRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(false);
@@ -189,7 +207,7 @@ export function Footer() {
     <footer
       ref={footerRef}
       id="footer"
-      className="relative w-full font-sans lg:h-[220vh] bg-[#0B0E14]"
+      className="relative w-full font-sans lg:h-[220vh] bg-[#141C1A]"
     >
       {/* Sticky Full-Screen Stage on Desktop; Natural Stack on Mobile/Tablet */}
       <div className="relative w-full lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden flex flex-col lg:block">
@@ -202,7 +220,7 @@ export function Footer() {
             className="absolute inset-y-0 left-0 w-full lg:w-[118%] h-full will-change-transform"
           >
             <img
-              src="/travel8.jpg"
+              src={bgImage}
               alt="Bond Chauffeur South Island Coastline"
               loading="lazy"
               decoding="async"
@@ -237,23 +255,23 @@ export function Footer() {
 
               {/* PRIVATE RESERVATIONS CTA */}
               <div className="space-y-2.5 pt-1">
-                <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-[#E8C882]">
-                  PRIVATE RESERVATIONS
+                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#DDE8E7]">
+                  {eyebrow}
                 </span>
-                <h3 className="text-xl sm:text-2xl xl:text-[28px] font-serif text-white font-normal leading-snug">
-                  Your Chauffeur Awaits.
+                <h3 className="text-xl sm:text-2xl xl:text-[28px] font-serif text-[#F6F9F8] font-normal leading-snug">
+                  {headline}
                 </h3>
-                <p className="text-xs sm:text-sm text-white/90 font-light max-w-lg leading-relaxed">
-                  Step off the plane into quiet luxury. Lock in your fixed-rate executive transfer or bespoke New Zealand journey in under 60 seconds.
+                <p className="text-xs sm:text-sm text-[#DDE8E7]/90 font-light max-w-lg leading-relaxed">
+                  {description}
                 </p>
 
                 <div className="pt-2.5 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setBookModalOpen(true)}
-                    className="inline-flex items-center justify-center gap-2.5 bg-[#FDFAF5] hover:bg-white text-black font-semibold text-xs tracking-[0.14em] uppercase px-7 py-3.5 rounded-none transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer shadow-lg shadow-black/25 [text-shadow:none]"
+                    className="inline-flex items-center justify-center gap-2.5 bg-[#DDE8E7] hover:bg-white text-[#141C1A] font-semibold text-xs tracking-[0.18em] uppercase px-8 py-3.5 rounded-none transition-[background-color,transform] duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer shadow-lg shadow-black/25 [text-shadow:none]"
                   >
-                    <span>Reserve Your Chauffeur</span>
+                    <span>{ctaLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -345,17 +363,17 @@ export function Footer() {
               </div>
 
               {/* DIRECT 24/7 CONCIERGE HOTLINE */}
-              <div className="p-3.5 sm:p-4 rounded-none bg-black/45 border border-white/35 max-w-lg">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white mb-1.5">
-                  <PhoneCall className="w-3.5 h-3.5 text-[#E8C882]" />
+              <div className="p-3.5 sm:p-4 rounded-none bg-[#141C1A]/65 backdrop-blur-sm border border-[#DDE8E7]/25 max-w-lg">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F6F9F8] mb-1.5">
+                  <PhoneCall className="w-3.5 h-3.5 text-[#DDE8E7]" />
                   <span>DIRECT 24/7 CONCIERGE HOTLINE</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-white/95">
-                  <a href={SITE_CONTACT.phoneHref} className="hover:text-white font-mono">
-                    {SITE_CONTACT.phoneDisplay} (New Zealand)
+                  <a href={phoneHref} className="hover:text-white font-mono">
+                    {phoneDisplay} (New Zealand)
                   </a>
-                  <a href={SITE_CONTACT.emailHref} className="hover:text-white">
-                    {SITE_CONTACT.email}
+                  <a href={emailHref} className="hover:text-white">
+                    {email}
                   </a>
                 </div>
               </div>
@@ -428,20 +446,20 @@ export function Footer() {
         {/* ============================================================== */}
         <motion.div
           style={isDesktop && !prefersReducedMotion ? { x: rightPanelX } : undefined}
-          className="relative lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 z-20 bg-[#F4F1EA] text-[#5C544C] p-6 sm:p-10 lg:py-10 lg:px-12 xl:py-14 xl:px-16 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#DFD9CE] will-change-transform"
+          className="relative lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 z-20 bg-[#F6F9F8] text-[#16211E] p-6 sm:p-10 lg:py-10 lg:px-12 xl:py-14 xl:px-16 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#1F4D3F]/15 will-change-transform"
         >
           {/* Top-Right Pill Buttons */}
           <div className="flex items-center justify-end gap-2">
             <Link
               href="/services"
-              className="px-4 py-1.5 rounded-full bg-white border border-[#E2DDD3] text-[11px] text-[#5C544C] hover:border-[#5C544C] transition-colors whitespace-nowrap"
+              className="px-4 py-1.5 rounded-none bg-white border border-[#1F4D3F]/20 text-[11px] font-medium uppercase tracking-wider text-[#1F4D3F] hover:border-[#1F4D3F] transition-colors whitespace-nowrap"
             >
               our services
             </Link>
             <button
               type="button"
               onClick={() => setBookModalOpen(true)}
-              className="px-4 py-1.5 rounded-full bg-[#8D857B] hover:bg-[#5C544C] text-white text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer"
+              className="px-4 py-1.5 rounded-none bg-[#1F4D3F] hover:bg-[#173B30] text-[#DDE8E7] text-[11px] font-semibold uppercase tracking-wider transition-colors whitespace-nowrap cursor-pointer"
             >
               book now
             </button>
@@ -449,18 +467,18 @@ export function Footer() {
 
           {/* Center-Top: Pinned Location Badge + Giant Year + Stacked Date */}
           <div className="flex flex-col items-center justify-center py-6 lg:py-4 gap-4">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#DFD9CE] shadow-sm text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-[#6B6259]">
-              <MapPin className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
-              <span>Christchurch, New Zealand</span>
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#1F4D3F]/15 shadow-sm text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-[#1F4D3F]">
+              <MapPin className="w-3.5 h-3.5 text-[#1F4D3F] shrink-0" aria-hidden="true" />
+              <span>{locationLabel}</span>
             </div>
 
             <div className="flex items-center justify-center gap-6 sm:gap-8">
-              <span className="text-6xl sm:text-7xl xl:text-[92px] font-light text-[#6B6259] tracking-tight leading-none select-none">
+              <span className="text-6xl sm:text-7xl xl:text-[92px] font-light text-[#1F4D3F] tracking-tight leading-none select-none tabular-nums">
                 {dateInfo.year}
               </span>
 
-              <div className="flex flex-col text-[#6B6259] text-base sm:text-lg xl:text-xl font-light leading-snug">
-                <span className="text-sm sm:text-base text-[#7D756C]">{dateInfo.weekday}</span>
+              <div className="flex flex-col text-[#16211E] text-base sm:text-lg xl:text-xl font-light leading-snug">
+                <span className="text-sm sm:text-base text-[#4A5B56]">{dateInfo.weekday}</span>
                 <span>{dateInfo.dayOrdinal}</span>
                 <span>{dateInfo.month}</span>
               </div>
@@ -468,7 +486,7 @@ export function Footer() {
           </div>
 
           {/* Horizontal Day Selector Bar */}
-          <div className="border-y border-[#DFD9CE] py-3 flex items-center justify-between sm:justify-center sm:gap-5 xl:gap-7 overflow-x-auto no-scrollbar">
+          <div className="border-y border-[#1F4D3F]/15 py-3 flex items-center justify-between sm:justify-center sm:gap-5 xl:gap-7 overflow-x-auto no-scrollbar">
             {FORECAST_DAYS.map((day, idx) => {
               const isActive = activeDayIdx === idx;
               return (
@@ -476,10 +494,10 @@ export function Footer() {
                   key={day.label}
                   type="button"
                   onClick={() => setActiveDayIdx(idx)}
-                  className={`px-3.5 py-1 rounded-full text-xs transition-all cursor-pointer select-none whitespace-nowrap ${
+                  className={`px-3.5 py-1 rounded-full text-xs transition-colors cursor-pointer select-none whitespace-nowrap ${
                     isActive
-                      ? "bg-[#D9D4CB] text-[#4F4841] font-medium"
-                      : "text-[#928A80] hover:text-[#4F4841] font-normal"
+                      ? "bg-[#E4EEEC] text-[#1F4D3F] font-semibold"
+                      : "text-[#4A5B56] hover:text-[#1F4D3F] font-normal"
                   }`}
                 >
                   {day.label}
@@ -494,34 +512,34 @@ export function Footer() {
             <div className="grid grid-cols-3 gap-4 text-center items-center">
               {/* Wind */}
               <div className="flex flex-col items-center justify-center space-y-2">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#857D73" strokeWidth="1.15">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#33453F" strokeWidth="1.15">
                   <path d="M4 8h11a2.5 2.5 0 1 0-2.5-2.5" />
                   <path d="M2 12h16a3 3 0 1 1-3 3" />
                   <path d="M5 16h8a2 2 0 1 0-2-2" />
                 </svg>
-                <span className="text-[11px] text-[#857D73] font-light lowercase">
+                <span className="text-[11px] text-[#4A5B56] font-light lowercase">
                   {activeForecast.windSpeed}
                 </span>
               </div>
 
               {/* Sky / Partly Cloudy */}
               <div className="flex flex-col items-center justify-center space-y-2">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#857D73" strokeWidth="1.15">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#33453F" strokeWidth="1.15">
                   <path d="M12 4v2m0 12v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2" />
                   <path d="M17.5 19H9a5 5 0 0 1-1-9.9 6 6 0 0 1 11.5 2.9A4 4 0 0 1 17.5 19Z" />
                 </svg>
-                <span className="text-[11px] text-[#857D73] font-light lowercase">
+                <span className="text-[11px] text-[#4A5B56] font-light lowercase">
                   {activeForecast.condition}
                 </span>
               </div>
 
               {/* Sea State */}
               <div className="flex flex-col items-center justify-center space-y-2">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#857D73" strokeWidth="1.15">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#33453F" strokeWidth="1.15">
                   <path d="M2 9c2-1 3 1 5 0s3-1 5 0 3 1 5 0 3-1 5 0" />
                   <path d="M2 14c2-1 3 1 5 0s3-1 5 0 3 1 5 0 3-1 5 0" />
                 </svg>
-                <span className="text-[11px] text-[#857D73] font-light lowercase">
+                <span className="text-[11px] text-[#4A5B56] font-light lowercase">
                   {activeForecast.seaState}
                 </span>
               </div>
@@ -530,24 +548,24 @@ export function Footer() {
             {/* Row 2: Compass Wind Direction, Featured Temperature, Tide Height */}
             <div className="grid grid-cols-3 gap-4 text-center items-center">
               {/* Compass & Wind Direction */}
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#857D73]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#857D73" strokeWidth="1.15">
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#4A5B56] tabular-nums">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#33453F" strokeWidth="1.15">
                   <circle cx="12" cy="12" r="9.5" />
-                  <polygon points="12 5 14.5 12 12 10.5 9.5 12" fill="#857D73" />
+                  <polygon points="12 5 14.5 12 12 10.5 9.5 12" fill="#33453F" />
                 </svg>
                 <span>{activeForecast.windDirection}</span>
               </div>
 
               {/* Large Temperature */}
               <div className="flex items-center justify-center">
-                <span className="text-4xl sm:text-5xl font-serif font-light text-[#6B6259] tracking-tight">
+                <span className="text-4xl sm:text-5xl font-serif font-light text-[#1F4D3F] tracking-tight tabular-nums">
                   {displayedTemp}
                 </span>
               </div>
 
               {/* Tide Height */}
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#857D73]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#857D73" strokeWidth="1.15">
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#4A5B56] tabular-nums">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#33453F" strokeWidth="1.15">
                   <path d="M5 4v16M9 7H5M8 10.5H5M9 14H5M8 17.5H5" />
                   <path d="M13 13c1.8-1 2.8 1 4.6 0s2.8 1 4.4 0" />
                 </svg>
@@ -557,7 +575,7 @@ export function Footer() {
           </div>
 
           {/* Bottom Section: Hourly Forecast Timeline (No Partner Logos) */}
-          <div className="border-t border-[#DFD9CE] pt-6 pb-2">
+          <div className="border-t border-[#1F4D3F]/15 pt-6 pb-2">
             <div className="relative flex items-center justify-between px-2 sm:px-6">
               {TIMELINE_SLICES.map((slice, idx) => {
                 const isSelected = activeHourIdx === idx;
@@ -571,7 +589,7 @@ export function Footer() {
                   >
                     <span
                       className={`block transition-colors ${
-                        isSelected ? "text-[#5C544C]" : "text-[#9C948A] group-hover:text-[#5C544C]"
+                        isSelected ? "text-[#1F4D3F]" : "text-[#4A5B56]/70 group-hover:text-[#1F4D3F]"
                       }`}
                     >
                       {slice.icon === "moon" && (
@@ -609,8 +627,8 @@ export function Footer() {
                         isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-40"
                       }`}
                     >
-                      <span className="w-3.5 h-3.5 rounded-full border border-[#8D857B] flex items-center justify-center">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#8D857B]" />
+                      <span className="w-3.5 h-3.5 rounded-full border border-[#1F4D3F] flex items-center justify-center">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F4D3F]" />
                       </span>
                     </span>
                   </button>
@@ -620,7 +638,7 @@ export function Footer() {
 
             {/* Active Time Label */}
             <div className="flex justify-end pt-1 pr-2 sm:pr-6">
-              <span className="text-[11px] text-[#857D73] font-mono tracking-wider">
+              <span className="text-[11px] text-[#4A5B56] font-mono tracking-wider tabular-nums">
                 {TIMELINE_SLICES[activeHourIdx]?.time || "21:00"}
               </span>
             </div>
@@ -628,10 +646,12 @@ export function Footer() {
         </motion.div>
       </div>
 
-      <BookRideModal
-        isOpen={bookModalOpen}
-        onClose={() => setBookModalOpen(false)}
-      />
+      {bookModalOpen && (
+        <BookRideModal
+          isOpen={bookModalOpen}
+          onClose={() => setBookModalOpen(false)}
+        />
+      )}
     </footer>
   );
 }

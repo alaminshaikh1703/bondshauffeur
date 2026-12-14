@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Users,
@@ -15,7 +16,12 @@ import {
   Wine,
 } from "lucide-react";
 import { FadeIn } from "@/components/ui/FadeIn";
-import { BookRideModal } from "@/components/ui/BookRideModal";
+import type { FleetContent } from "@/lib/siteContent";
+
+const BookRideModal = dynamic(
+  () => import("@/components/ui/BookRideModal").then((m) => m.BookRideModal),
+  { ssr: false }
+);
 
 type FeatureIconKey = "car" | "globe" | "amenities" | "eco";
 
@@ -37,7 +43,7 @@ interface FleetVehicle {
 }
 
 interface FleetCategoryGroup {
-  id: "premium" | "standard" | "green";
+  id: "executive-sedan" | "luxury-suv" | "executive-van";
   label: string;
   vehicles: FleetVehicle[];
 }
@@ -46,123 +52,110 @@ const STUDIO_BG_IMAGE = "/images/image_1534x705_1.png";
 
 const FLEET_CATEGORIES: FleetCategoryGroup[] = [
   {
-    id: "premium",
-    label: "PREMIUM",
+    id: "executive-sedan",
+    label: "EXECUTIVE SEDAN",
     vehicles: [
       {
-        id: "first",
-        name: "First",
+        id: "sedan-s-class",
+        name: "Mercedes-Benz S-Class",
         description:
-          "Indulge in the ultimate luxury experience with the FIRST booking class. Enjoy flagship limousine vehicles and our finest chauffeur service to make every journey unforgettable.",
+          "Our flagship executive limousine. Whisper-quiet acoustic glass, reclining rear lounge seating, and effortless refinement for airport arrivals and private itineraries.",
         guests: 3,
-        luggage: 2,
+        luggage: 3,
         image: "/images/First.png",
-        modalValue: "First Class (Mercedes S-Class, Audi A8, BMW 7 Series)",
+        modalValue: "Executive Sedan",
         features: [
-          { icon: "car", text: "Mercedes S-Class, Audi A8, BMW 7 Series or similar." },
-          { icon: "globe", text: "Chauffeur with excellent English language skills." },
-          { icon: "amenities", text: "Complimentary bottle of water and eJournals." },
+          { icon: "car", text: "Mercedes-Benz S-Class, BMW 7 Series, or equivalent flagship." },
+          { icon: "globe", text: "Senior vetted chauffeur with discreet local expertise." },
+          { icon: "amenities", text: "Chilled spring water, onboard Wi-Fi, and multi-device charging." },
         ],
       },
       {
-        id: "business",
-        name: "Business",
+        id: "sedan-e-class",
+        name: "Mercedes-Benz E-Class",
         description:
-          "For discerning business travelers, the BUSINESS booking class offers a superior experience — featuring an executive sedan, a professionally trained chauffeur, and thoughtful touches so you arrive relaxed and in style.",
+          "Tailored for executive meetings, intercity transfers, and daily private standby — pairing timeless cabin comfort with punctual door-to-door service.",
         guests: 3,
         luggage: 2,
         image: "/images/Business.png",
-        modalValue: "Business Class (Mercedes E-Class, Audi A6, BMW 5 Series)",
+        modalValue: "Executive Sedan",
         features: [
-          { icon: "car", text: "Mercedes E-Class, Audi A6, BMW 5 Series or similar." },
-          { icon: "globe", text: "Chauffeur with excellent English language skills." },
-          { icon: "amenities", text: "Complimentary bottle of water and onboard Wi-Fi." },
-        ],
-      },
-      {
-        id: "business-xl",
-        name: "Business XL",
-        description:
-          "The BUSINESS XL booking class offers a spacious vehicle for larger parties and luggage, doubling as a private mobile meeting room so you can work, take calls, or relax on the move.",
-        guests: 6,
-        luggage: 4,
-        image: "/images/Business_XL.png",
-        modalValue: "Business XL (Mercedes V-Class, VW Multivan)",
-        features: [
-          { icon: "car", text: "Mercedes-Benz V-Class, VW Multivan or similar." },
-          { icon: "globe", text: "Chauffeur with excellent English language skills." },
-          { icon: "amenities", text: "Complimentary bottle of water and eJournals." },
+          { icon: "car", text: "Mercedes-Benz E-Class, Audi A6, BMW 5 Series or similar." },
+          { icon: "globe", text: "Vetted executive chauffeur with live flight & route tracking." },
+          { icon: "amenities", text: "Complimentary bottled water and onboard Wi-Fi." },
         ],
       },
     ],
   },
   {
-    id: "standard",
-    label: "STANDARD",
+    id: "luxury-suv",
+    label: "LUXURY SUV",
     vehicles: [
       {
-        id: "ride",
-        name: "Ride",
+        id: "suv-flagship",
+        name: "All-Wheel Drive Flagship",
         description:
-          "Arrive reliably and comfortably with our RIDE booking class. Enjoy a refined journey in a modern executive vehicle backed by every standard of Bond Chauffeur.",
-        guests: 3,
-        luggage: 2,
-        image: "/images/Ride.png",
-        modalValue: "Ride (BMW 3 Series, Audi A3, VW Passat)",
-        features: [
-          { icon: "car", text: "BMW 3 Series, Audi A3, VW Passat or similar." },
-          { icon: "globe", text: "Vetted professional chauffeur with local route expertise." },
-        ],
-      },
-      {
-        id: "ride-xl",
-        name: "Ride XL",
-        description:
-          "Need extra room? Upgrade to the RIDE XL booking class for generous seating and expanded luggage space for families, teams, and airport transfers.",
-        guests: 6,
+          "Elevated comfort and poised all-weather capability for Queenstown, alpine passes, ski transfers, and New Zealand’s private luxury lodges.",
+        guests: 4,
         luggage: 4,
-        image: "/images/Ride_XL.png",
-        modalValue: "Ride XL (VW Multivan, Mercedes Vito, Renault Trafic)",
+        image: "/images/Business_Green.png",
+        modalValue: "Luxury SUV",
         features: [
-          { icon: "car", text: "VW Multivan, Mercedes-Benz Vito, Renault Trafic or similar." },
-          { icon: "globe", text: "Vetted professional chauffeur with flight & route tracking." },
+          { icon: "car", text: "Range Rover, Mercedes-Benz GLS / EQS SUV or equivalent." },
+          { icon: "globe", text: "Alpine-experienced chauffeur for year-round South Island routes." },
+          { icon: "amenities", text: "Generous luggage capacity with chilled refreshments and Wi-Fi." },
         ],
       },
-    ],
-  },
-  {
-    id: "green",
-    label: "GREEN",
-    vehicles: [
       {
-        id: "green",
-        name: "Green",
+        id: "suv-eco",
+        name: "Executive Hybrid SUV",
         description:
-          "Travel sustainably without compromising comfort. Our GREEN booking class pairs low-emission hybrid and electric vehicles with smooth, quiet chauffeur service.",
-        guests: 3,
-        luggage: 2,
+          "Quiet, low-emission luxury engineered for unhurried scenic journeys and sustainable executive mobility across cities and regional estates.",
+        guests: 4,
+        luggage: 3,
         isEco: true,
         image: "/images/Green.png",
-        modalValue: "Green (Toyota Corolla Hybrid, Tesla Model 3)",
+        modalValue: "Luxury SUV",
         features: [
-          { icon: "car", text: "Toyota Corolla Hybrid, Tesla Model 3, Polestar 2 or similar." },
-          { icon: "eco", text: "Low-emission hybrid or 100% electric eco-friendly travel." },
+          { icon: "car", text: "Low-emission luxury hybrid or electric flagship SUV." },
+          { icon: "eco", text: "Whisper-quiet sustainable mobility with zero compromise." },
+          { icon: "amenities", text: "Complimentary spring water, climate comfort, and USB-C charging." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "executive-van",
+    label: "EXECUTIVE VAN",
+    vehicles: [
+      {
+        id: "van-v-class",
+        name: "Mercedes-Benz V-Class",
+        description:
+          "A private mobile lounge for families, delegations, and golf or ski groups — offering conference-style leather seating and ample luggage space.",
+        guests: 6,
+        luggage: 6,
+        image: "/images/Business_XL.png",
+        modalValue: "Executive Van",
+        features: [
+          { icon: "car", text: "Mercedes-Benz V-Class AMG Line with leather captain seating." },
+          { icon: "globe", text: "Dedicated chauffeur for multi-day group & lodge itineraries." },
+          { icon: "amenities", text: "Complimentary bottled water, onboard Wi-Fi, and privacy glass." },
         ],
       },
       {
-        id: "business-green",
-        name: "Business Green",
+        id: "van-touring",
+        name: "Executive Group Van",
         description:
-          "Executive prestige meets zero-emission mobility. The BUSINESS GREEN class delivers whisper-quiet flagship electric sedans for sustainable VIP travel.",
-        guests: 3,
-        luggage: 2,
-        isEco: true,
-        image: "/images/Business_Green.png",
-        modalValue: "Business Green (Mercedes-Benz EQS, BMW i7)",
+          "Spacious, refined group transport designed for airport transfers, private excursions, and extended luggage requirements across Aotearoa.",
+        guests: 6,
+        luggage: 5,
+        image: "/images/Ride_XL.png",
+        modalValue: "Executive Van",
         features: [
-          { icon: "car", text: "Mercedes-Benz EQS, BMW i7, Porsche Taycan or similar." },
-          { icon: "globe", text: "Chauffeur with excellent English language skills." },
-          { icon: "eco", text: "100% electric luxury with complimentary water and Wi-Fi." },
+          { icon: "car", text: "VW Multivan, Mercedes-Benz Vito Tourer or equivalent." },
+          { icon: "globe", text: "Flight-tracked airport arrivals with full luggage assistance." },
+          { icon: "amenities", text: "Multi-zone cabin climate, chilled water, and device charging." },
         ],
       },
     ],
@@ -176,29 +169,40 @@ const FEATURE_ICON_MAP: Record<FeatureIconKey, React.ComponentType<{ className?:
   eco: Leaf,
 };
 
-export function FleetSection() {
+export function FleetSection({ content }: { content?: FleetContent }) {
   const [categoryIndex, setCategoryIndex] = useState(0);
   const [vehicleIndex, setVehicleIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [bookModalOpen, setBookModalOpen] = useState(false);
 
+  const categories =
+    content?.categories && content.categories.length > 0
+      ? content.categories
+      : FLEET_CATEGORIES;
+  const studioBgImage = content?.studioBgImage || STUDIO_BG_IMAGE;
+  const eyebrow = content?.eyebrow || "The Fleet";
+  const title = content?.title || "The Fleet, Considered.";
+  const subtitle =
+    content?.subtitle ||
+    "Only recent, high-end models equipped for ultimate acoustic comfort, privacy, and discretion.";
+
   const shouldReduceMotion = useReducedMotion();
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const didSwipeRef = useRef(false);
 
-  const activeCategory = FLEET_CATEGORIES[categoryIndex] || FLEET_CATEGORIES[0];
+  const activeCategory = categories[categoryIndex] || categories[0];
   const vehicles = activeCategory.vehicles;
   const activeVehicle = vehicles[vehicleIndex] || vehicles[0];
 
-  // Preload all 7 vehicle PNGs so the first tap/swipe transitions instantaneously
+  // Preload all vehicle PNGs so the first tap/swipe transitions instantaneously
   useEffect(() => {
-    FLEET_CATEGORIES.forEach((cat) => {
+    categories.forEach((cat) => {
       cat.vehicles.forEach((v) => {
         const img = new window.Image();
         img.src = v.image;
       });
     });
-  }, []);
+  }, [categories]);
 
   const handleCategoryChange = useCallback(
     (newIndex: number) => {
@@ -335,29 +339,28 @@ export function FleetSection() {
   return (
     <section
       id="fleet"
-      className="fleet-section py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#0B0E14] text-white border-b border-white/10 relative overflow-hidden"
+      className="fleet-section py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#141C1A] text-[#F6F9F8] border-b border-[#DDE8E7]/12 relative overflow-hidden"
     >
       {/* Subtle Ambient Radial Highlight */}
       <div
         className="absolute top-0 right-1/4 w-[500px] h-[350px] pointer-events-none -z-10"
         style={{
-          background: "radial-gradient(circle, rgba(15, 99, 189, 0.08), transparent 70%)",
+          background: "radial-gradient(circle, rgba(221, 232, 231, 0.06), transparent 70%)",
         }}
         aria-hidden="true"
       />
 
       <div className="max-w-6xl mx-auto">
         {/* Section Title */}
-        <FadeIn className="text-center mx-auto max-w-3xl mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#C5A059] mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Master Crafted Mobility</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-editorial font-normal tracking-tight text-white mb-3">
-            The Fleet Collection
+        <FadeIn className="text-center mx-auto max-w-2xl mb-10 sm:mb-12">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#DDE8E7] mb-3.5">
+            {eyebrow}
+          </span>
+          <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-editorial font-medium tracking-[-0.01em] leading-[1.14] text-[#F6F9F8] mb-3.5">
+            {title}
           </h2>
-          <p className="text-base sm:text-lg text-[#94A3B8] font-light leading-relaxed max-w-xl mx-auto">
-            Only recent, high-end models equipped for ultimate acoustic comfort, privacy, and discretion.
+          <p className="text-[15px] sm:text-base text-[#B7C8C4] font-normal leading-[1.7] tracking-[0.008em] max-w-xl mx-auto">
+            {subtitle}
           </p>
         </FadeIn>
 
@@ -365,9 +368,9 @@ export function FleetSection() {
         <div
           role="tablist"
           aria-label="Fleet categories"
-          className="grid grid-cols-3 border-b border-white/15 relative"
+          className="grid grid-cols-3 border-b border-[#DDE8E7]/15 relative"
         >
-          {FLEET_CATEGORIES.map((category, idx) => {
+          {categories.map((category, idx) => {
             const isActive = idx === categoryIndex;
             return (
               <button
@@ -379,8 +382,8 @@ export function FleetSection() {
                 onClick={() => handleCategoryChange(idx)}
                 className={`relative py-3.5 sm:py-4 text-xs sm:text-sm md:text-base font-bold tracking-[0.14em] uppercase transition-colors duration-200 cursor-pointer focus-visible:outline-none ${
                   isActive
-                    ? "text-[#C5A059]"
-                    : "text-[#94A3B8] hover:text-white"
+                    ? "text-[#DDE8E7]"
+                    : "text-[#9EB0AC] hover:text-[#F6F9F8]"
                 }`}
               >
                 <span>{category.label}</span>
@@ -388,7 +391,7 @@ export function FleetSection() {
                   <motion.span
                     layoutId="fleetActiveTabIndicator"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute bottom-0 inset-x-0 h-[3px] bg-white rounded-full"
+                    className="absolute bottom-0 inset-x-0 h-[3px] bg-[#DDE8E7] rounded-full"
                   />
                 )}
               </button>
@@ -405,20 +408,22 @@ export function FleetSection() {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           onKeyDown={handleStageKeyDown}
-          className="relative w-full mt-6 sm:mt-8 rounded-2xl sm:rounded-[22px] overflow-hidden border border-white/10 shadow-[0_24px_70px_-15px_rgba(0,0,0,0.85)] bg-[#0E131A] touch-pan-y select-none min-h-[600px] sm:min-h-[610px] lg:min-h-0 lg:h-[510px] xl:h-[545px] flex flex-col justify-between p-6 sm:p-8 lg:p-11"
+          className="relative w-full mt-6 sm:mt-8 rounded-none overflow-hidden border border-[#DDE8E7]/12 shadow-[0_24px_70px_-15px_rgba(0,0,0,0.7)] bg-[#1A2421] touch-pan-y select-none min-h-[600px] sm:min-h-[610px] lg:min-h-0 lg:h-[510px] xl:h-[545px] flex flex-col justify-between p-6 sm:p-8 lg:p-11"
         >
           {/* Layer 0: Stationary Studio Background (Never Remounted / Never Animated) */}
           <img
-            src={STUDIO_BG_IMAGE}
+            src={studioBgImage}
             alt=""
             aria-hidden="true"
             draggable={false}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover object-[72%_center] lg:object-center pointer-events-none select-none"
           />
 
           {/* Directional Readability Scrim */}
           <div
-            className="absolute inset-0 bg-gradient-to-b from-[#0B0E14]/82 via-[#0B0E14]/32 to-[#0B0E14]/65 lg:bg-gradient-to-r lg:from-[#0B0E14]/84 lg:via-[#0B0E14]/35 lg:to-transparent pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-b from-[#141C1A]/85 via-[#141C1A]/35 to-[#141C1A]/70 lg:bg-gradient-to-r lg:from-[#141C1A]/88 lg:via-[#141C1A]/40 lg:to-transparent pointer-events-none"
             aria-hidden="true"
           />
 
@@ -434,26 +439,26 @@ export function FleetSection() {
                 exit="exit"
                 className="flex flex-col items-start"
               >
-                <h3 className="text-3xl sm:text-4xl lg:text-[42px] font-editorial font-normal text-white leading-tight mb-2.5 tracking-tight">
+                <h3 className="text-2xl sm:text-3xl lg:text-[34px] font-editorial font-medium text-[#F6F9F8] leading-[1.2] mb-2.5 tracking-[-0.005em]">
                   {activeVehicle.name}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-white/80 font-light leading-relaxed max-w-md mb-4">
+                <p className="text-xs sm:text-sm text-[#B7C8C4] font-normal leading-[1.68] tracking-[0.008em] max-w-md mb-4">
                   {activeVehicle.description}
                 </p>
 
                 {/* Capacity Pills */}
                 <div className="flex flex-wrap items-center gap-2 mb-5">
-                  <span className="bg-white text-[#0B0E14] rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+                  <span className="bg-[#DDE8E7] text-[#141C1A] rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm tabular-nums">
                     <Users className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{activeVehicle.guests}</span>
                   </span>
-                  <span className="bg-white text-[#0B0E14] rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+                  <span className="bg-[#DDE8E7] text-[#141C1A] rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm tabular-nums">
                     <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{activeVehicle.luggage}</span>
                   </span>
                   {activeVehicle.isEco && (
-                    <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 backdrop-blur-md">
+                    <span className="bg-[#1F4D3F]/80 text-[#DDE8E7] border border-[#DDE8E7]/25 rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 backdrop-blur-md">
                       <Leaf className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Eco</span>
                     </span>
@@ -466,10 +471,10 @@ export function FleetSection() {
                     const IconComponent = FEATURE_ICON_MAP[feat.icon];
                     return (
                       <div key={idx} className="flex items-center gap-3">
-                        <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 border border-white/10 backdrop-blur-md flex items-center justify-center shrink-0 text-white/90">
+                        <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-none bg-[#DDE8E7]/10 border border-[#DDE8E7]/15 backdrop-blur-md flex items-center justify-center shrink-0 text-[#DDE8E7]">
                           <IconComponent className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
                         </span>
-                        <span className="text-xs sm:text-[13px] text-white/90 font-medium leading-snug">
+                        <span className="text-xs sm:text-[13px] text-[#DDE8E7]/90 font-medium leading-snug">
                           {feat.text}
                         </span>
                       </div>
@@ -481,7 +486,7 @@ export function FleetSection() {
                 <button
                   type="button"
                   onClick={() => setBookModalOpen(true)}
-                  className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] text-xs sm:text-sm font-semibold transition-all shadow-lg shadow-black/35 active:scale-95 cursor-pointer"
+                  className="mt-5 inline-flex items-center gap-2 h-11 px-7 rounded-none bg-[#DDE8E7] hover:bg-white text-[#141C1A] text-xs uppercase tracking-[0.16em] font-semibold transition-[background-color,transform] duration-200 shadow-lg shadow-black/25 active:scale-[0.98] cursor-pointer"
                 >
                   <span>Reserve {activeVehicle.name}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -540,10 +545,10 @@ export function FleetSection() {
                     className="p-1.5 cursor-pointer flex items-center justify-center"
                   >
                     <span
-                      className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
                         isDotActive
-                          ? "w-5 bg-[#C5A059]"
-                          : "w-1.5 bg-white/40 hover:bg-white/70"
+                          ? "w-5 bg-[#DDE8E7]"
+                          : "w-1.5 bg-[#DDE8E7]/35 hover:bg-[#DDE8E7]/70"
                       }`}
                     />
                   </button>
@@ -558,10 +563,10 @@ export function FleetSection() {
                 onClick={handlePrev}
                 disabled={vehicleIndex === 0}
                 aria-label="Previous vehicle"
-                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-200 ${
+                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-[background-color,transform] duration-200 ${
                   vehicleIndex === 0
-                    ? "bg-white/15 text-white/35 border border-white/10 cursor-not-allowed"
-                    : "bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] shadow-lg shadow-black/40 active:scale-90 cursor-pointer"
+                    ? "bg-[#DDE8E7]/10 text-[#DDE8E7]/35 border border-[#DDE8E7]/15 cursor-not-allowed"
+                    : "bg-[#DDE8E7] hover:bg-white text-[#141C1A] shadow-lg shadow-black/35 active:scale-95 cursor-pointer"
                 }`}
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -571,10 +576,10 @@ export function FleetSection() {
                 onClick={handleNext}
                 disabled={vehicleIndex === vehicles.length - 1}
                 aria-label="Next vehicle"
-                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-200 ${
+                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-[background-color,transform] duration-200 ${
                   vehicleIndex === vehicles.length - 1
-                    ? "bg-white/15 text-white/35 border border-white/10 cursor-not-allowed"
-                    : "bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] shadow-lg shadow-black/40 active:scale-90 cursor-pointer"
+                    ? "bg-[#DDE8E7]/10 text-[#DDE8E7]/35 border border-[#DDE8E7]/15 cursor-not-allowed"
+                    : "bg-[#DDE8E7] hover:bg-white text-[#141C1A] shadow-lg shadow-black/35 active:scale-95 cursor-pointer"
                 }`}
               >
                 <ChevronRight className="w-5 h-5" />
@@ -584,11 +589,13 @@ export function FleetSection() {
         </div>
       </div>
 
-      <BookRideModal
-        isOpen={bookModalOpen}
-        onClose={() => setBookModalOpen(false)}
-        defaultVehicle={activeVehicle.modalValue}
-      />
+      {bookModalOpen && (
+        <BookRideModal
+          isOpen={bookModalOpen}
+          onClose={() => setBookModalOpen(false)}
+          defaultVehicle={activeVehicle.modalValue}
+        />
+      )}
     </section>
   );
 }

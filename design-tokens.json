@@ -1,0 +1,76 @@
+{
+  "source": "https://bondnewdesignch.vercel.app/",
+  "title": "Bond Chauffeur — Private Chauffeur Services in New Zealand",
+  "fonts": {
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap",
+    "serif": "\"Cormorant Garamond\", Georgia, Cambria, \"Times New Roman\", serif",
+    "sans": "\"Manrope\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
+  },
+  "colors": {
+    "canvas": {
+      "dark": "#141C1A",
+      "darkMedia": "#1A2421",
+      "light": "#F6F9F8",
+      "sage": "#E4EEEC"
+    },
+    "accent": {
+      "forest": "#1F4D3F",
+      "forestHover": "#173B30",
+      "iceSage": "#DDE8E7",
+      "champagneGold": "#C5A059",
+      "bookingBlueFrom": "#2563EB",
+      "bookingBlueTo": "#1D4ED8",
+      "bookingFocusRing": "#60A5FA"
+    },
+    "text": {
+      "onLightPrimary": "#16211E",
+      "onLightSecondary": "#33453F",
+      "onLightMuted": "#4A5B56",
+      "onDarkPrimary": "#F6F9F8",
+      "onDarkSecondary": "#B7C8C4",
+      "onDarkMuted": "#9EB0AC"
+    },
+    "bookingWidget": {
+      "barBg": "rgba(11, 16, 24, 0.88)",
+      "tabBg": "rgba(11, 16, 24, 0.80)",
+      "inputBg": "rgba(18, 24, 34, 0.90)",
+      "popoverBg": "#0E141F",
+      "border": "rgba(255, 255, 255, 0.12)",
+      "activeTabBorder": "rgba(197, 160, 89, 0.70)"
+    }
+  },
+  "layout": {
+    "maxWidth": "1600px",
+    "containerPadding": {
+      "base": "1.5rem",
+      "sm": "3rem",
+      "lg": "5rem",
+      "xl": "7rem",
+      "2xl": "9rem"
+    },
+    "headerHeight": "81px",
+    "sectionPaddingY": {
+      "default": "6rem / 8rem (py-24 lg:py-32)",
+      "compact": "5rem / 7rem (py-20 lg:py-28)"
+    }
+  },
+  "radii": {
+    "editorial": "0px",
+    "modalInput": "8px",
+    "bookingInput": "12px",
+    "bookingBar": "16px",
+    "pill": "9999px"
+  },
+  "sectionOrder": [
+    { "id": "top", "name": "Hero + Interactive Booking Bar", "bg": "#141C1A" },
+    { "id": "approach", "name": "The Bond Approach", "bg": "#F6F9F8" },
+    { "id": "services", "name": "Our Services", "bg": "#E4EEEC" },
+    { "id": "fleet", "name": "The Fleet", "bg": "#141C1A" },
+    { "id": "destinations", "name": "Destinations", "bg": "#F6F9F8" },
+    { "id": "bond-escape", "name": "Bond Escape", "bg": "#141C1A" },
+    { "id": "thoughtful-details", "name": "Thoughtful Details", "bg": "#E4EEEC" },
+    { "id": "reviews", "name": "Client Reflections", "bg": "#F6F9F8" },
+    { "id": "footer", "name": "Pre-Footer Concierge CTA & Footer", "bg": "#141C1A" }
+  ]
+}
