@@ -6,14 +6,12 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Users,
   Briefcase,
-  Sparkles,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  CarFront,
-  Globe,
-  Leaf,
-  Wine,
+  Zap,
+  Droplets,
+  Wifi,
 } from "lucide-react";
 import { FadeIn } from "@/components/ui/FadeIn";
 import type { FleetContent } from "@/lib/siteContent";
@@ -36,11 +34,19 @@ interface FleetVehicle {
   description: string;
   guests: number;
   luggage: number;
+  passengersLabel?: string;
+  luggageLabel?: string;
   isEco?: boolean;
   image: string;
   modalValue: string;
   features: VehicleFeature[];
 }
+
+const THOUGHTFUL_INCLUSIONS = [
+  { icon: Zap, text: "Device charging" },
+  { icon: Droplets, text: "Complimentary water" },
+  { icon: Wifi, text: "Wi-Fi, if equipped" },
+];
 
 interface FleetCategoryGroup {
   id: "executive-sedan" | "luxury-suv" | "executive-van";
@@ -56,34 +62,30 @@ const FLEET_CATEGORIES: FleetCategoryGroup[] = [
     label: "EXECUTIVE SEDAN",
     vehicles: [
       {
-        id: "sedan-s-class",
-        name: "Mercedes-Benz S-Class",
+        id: "sedan-1",
+        name: "Executive Sedan",
         description:
-          "Our flagship executive limousine. Whisper-quiet acoustic glass, reclining rear lounge seating, and effortless refinement for airport arrivals and private itineraries.",
+          "Refined comfort for private arrivals, business travel and personal journeys.",
         guests: 3,
         luggage: 3,
+        passengersLabel: "2–3 recommended",
+        luggageLabel: "2 large + 1 small",
         image: "/images/First.png",
         modalValue: "Executive Sedan",
-        features: [
-          { icon: "car", text: "Mercedes-Benz S-Class, BMW 7 Series, or equivalent flagship." },
-          { icon: "globe", text: "Senior vetted chauffeur with discreet local expertise." },
-          { icon: "amenities", text: "Chilled spring water, onboard Wi-Fi, and multi-device charging." },
-        ],
+        features: [],
       },
       {
-        id: "sedan-e-class",
-        name: "Mercedes-Benz E-Class",
+        id: "sedan-2",
+        name: "Executive Sedan",
         description:
-          "Tailored for executive meetings, intercity transfers, and daily private standby — pairing timeless cabin comfort with punctual door-to-door service.",
+          "Refined comfort for private arrivals, business travel and personal journeys.",
         guests: 3,
-        luggage: 2,
+        luggage: 3,
+        passengersLabel: "2–3 recommended",
+        luggageLabel: "2 large + 1 small",
         image: "/images/Business.png",
         modalValue: "Executive Sedan",
-        features: [
-          { icon: "car", text: "Mercedes-Benz E-Class, Audi A6, BMW 5 Series or similar." },
-          { icon: "globe", text: "Vetted executive chauffeur with live flight & route tracking." },
-          { icon: "amenities", text: "Complimentary bottled water and onboard Wi-Fi." },
-        ],
+        features: [],
       },
     ],
   },
@@ -92,35 +94,30 @@ const FLEET_CATEGORIES: FleetCategoryGroup[] = [
     label: "LUXURY SUV",
     vehicles: [
       {
-        id: "suv-flagship",
-        name: "All-Wheel Drive Flagship",
+        id: "suv-1",
+        name: "Luxury SUV",
         description:
-          "Elevated comfort and poised all-weather capability for Queenstown, alpine passes, ski transfers, and New Zealand’s private luxury lodges.",
+          "Elevated space and composed comfort for alpine routes, scenic touring and longer journeys.",
         guests: 4,
-        luggage: 4,
+        luggage: 5,
+        passengersLabel: "3–4 recommended",
+        luggageLabel: "3 large + 2 small",
         image: "/images/Business_Green.png",
         modalValue: "Luxury SUV",
-        features: [
-          { icon: "car", text: "Range Rover, Mercedes-Benz GLS / EQS SUV or equivalent." },
-          { icon: "globe", text: "Alpine-experienced chauffeur for year-round South Island routes." },
-          { icon: "amenities", text: "Generous luggage capacity with chilled refreshments and Wi-Fi." },
-        ],
+        features: [],
       },
       {
-        id: "suv-eco",
-        name: "Executive Hybrid SUV",
+        id: "suv-2",
+        name: "Luxury SUV",
         description:
-          "Quiet, low-emission luxury engineered for unhurried scenic journeys and sustainable executive mobility across cities and regional estates.",
+          "Elevated space and composed comfort for alpine routes, scenic touring and longer journeys.",
         guests: 4,
-        luggage: 3,
-        isEco: true,
+        luggage: 5,
+        passengersLabel: "3–4 recommended",
+        luggageLabel: "3 large + 2 small",
         image: "/images/Green.png",
         modalValue: "Luxury SUV",
-        features: [
-          { icon: "car", text: "Low-emission luxury hybrid or electric flagship SUV." },
-          { icon: "eco", text: "Whisper-quiet sustainable mobility with zero compromise." },
-          { icon: "amenities", text: "Complimentary spring water, climate comfort, and USB-C charging." },
-        ],
+        features: [],
       },
     ],
   },
@@ -129,45 +126,34 @@ const FLEET_CATEGORIES: FleetCategoryGroup[] = [
     label: "EXECUTIVE VAN",
     vehicles: [
       {
-        id: "van-v-class",
-        name: "Mercedes-Benz V-Class",
+        id: "van-1",
+        name: "Executive Van",
         description:
-          "A private mobile lounge for families, delegations, and golf or ski groups — offering conference-style leather seating and ample luggage space.",
+          "Generous cabin space for families, small groups and private delegations travelling together.",
         guests: 6,
         luggage: 6,
+        passengersLabel: "Up to 6",
+        luggageLabel: "6 large + 4 small",
         image: "/images/Business_XL.png",
         modalValue: "Executive Van",
-        features: [
-          { icon: "car", text: "Mercedes-Benz V-Class AMG Line with leather captain seating." },
-          { icon: "globe", text: "Dedicated chauffeur for multi-day group & lodge itineraries." },
-          { icon: "amenities", text: "Complimentary bottled water, onboard Wi-Fi, and privacy glass." },
-        ],
+        features: [],
       },
       {
-        id: "van-touring",
-        name: "Executive Group Van",
+        id: "van-2",
+        name: "Executive Van",
         description:
-          "Spacious, refined group transport designed for airport transfers, private excursions, and extended luggage requirements across Aotearoa.",
+          "Generous cabin space for families, small groups and private delegations travelling together.",
         guests: 6,
-        luggage: 5,
+        luggage: 6,
+        passengersLabel: "Up to 6",
+        luggageLabel: "6 large + 4 small",
         image: "/images/Ride_XL.png",
         modalValue: "Executive Van",
-        features: [
-          { icon: "car", text: "VW Multivan, Mercedes-Benz Vito Tourer or equivalent." },
-          { icon: "globe", text: "Flight-tracked airport arrivals with full luggage assistance." },
-          { icon: "amenities", text: "Multi-zone cabin climate, chilled water, and device charging." },
-        ],
+        features: [],
       },
     ],
   },
 ];
-
-const FEATURE_ICON_MAP: Record<FeatureIconKey, React.ComponentType<{ className?: string }>> = {
-  car: CarFront,
-  globe: Globe,
-  amenities: Wine,
-  eco: Leaf,
-};
 
 export function FleetSection({ content }: { content?: FleetContent }) {
   const [categoryIndex, setCategoryIndex] = useState(0);
@@ -184,7 +170,7 @@ export function FleetSection({ content }: { content?: FleetContent }) {
   const title = content?.title || "The Fleet, Considered.";
   const subtitle =
     content?.subtitle ||
-    "Only recent, high-end models equipped for ultimate acoustic comfort, privacy, and discretion.";
+    "Each vehicle is chosen for how it feels inside: quiet, comfortable and private.";
 
   const shouldReduceMotion = useReducedMotion();
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -350,7 +336,7 @@ export function FleetSection({ content }: { content?: FleetContent }) {
         aria-hidden="true"
       />
 
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         {/* Section Title */}
         <FadeIn className="text-center mx-auto max-w-2xl mb-10 sm:mb-12">
           <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#DDE8E7] mb-3.5">
@@ -359,7 +345,7 @@ export function FleetSection({ content }: { content?: FleetContent }) {
           <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-editorial font-medium tracking-[-0.01em] leading-[1.14] text-[#F6F9F8] mb-3.5">
             {title}
           </h2>
-          <p className="text-[15px] sm:text-base text-[#B7C8C4] font-normal leading-[1.7] tracking-[0.008em] max-w-xl mx-auto">
+          <p className="text-[15px] sm:text-base text-[#B7C8C4] font-normal leading-[1.7] tracking-[0.004em] max-w-xl mx-auto">
             {subtitle}
           </p>
         </FadeIn>
@@ -447,39 +433,47 @@ export function FleetSection({ content }: { content?: FleetContent }) {
                   {activeVehicle.description}
                 </p>
 
-                {/* Capacity Pills */}
+                {/* Capacity Pills (keeping original pill design) */}
                 <div className="flex flex-wrap items-center gap-2 mb-5">
-                  <span className="bg-[#DDE8E7] text-[#141C1A] rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm tabular-nums">
-                    <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{activeVehicle.guests}</span>
+                  <span
+                    className="bg-[#DDE8E7] text-[#141C1A] rounded-full px-3 py-1 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm tabular-nums"
+                    title="Passengers"
+                  >
+                    <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{activeVehicle.passengersLabel || `${activeVehicle.guests}`}</span>
                   </span>
-                  <span className="bg-[#DDE8E7] text-[#141C1A] rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm tabular-nums">
-                    <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{activeVehicle.luggage}</span>
+                  <span
+                    className="bg-[#DDE8E7] text-[#141C1A] rounded-full px-3 py-1 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm tabular-nums"
+                    title="Luggage"
+                  >
+                    <Briefcase className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{activeVehicle.luggageLabel || `${activeVehicle.luggage}`}</span>
                   </span>
-                  {activeVehicle.isEco && (
-                    <span className="bg-[#1F4D3F]/80 text-[#DDE8E7] border border-[#DDE8E7]/25 rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 backdrop-blur-md">
-                      <Leaf className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Eco</span>
-                    </span>
-                  )}
                 </div>
 
-                {/* Feature Rows */}
-                <div className="space-y-2.5">
-                  {activeVehicle.features.map((feat, idx) => {
-                    const IconComponent = FEATURE_ICON_MAP[feat.icon];
-                    return (
-                      <div key={idx} className="flex items-center gap-3">
-                        <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-none bg-[#DDE8E7]/10 border border-[#DDE8E7]/15 backdrop-blur-md flex items-center justify-center shrink-0 text-[#DDE8E7]">
-                          <IconComponent className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
-                        </span>
-                        <span className="text-xs sm:text-[13px] text-[#DDE8E7]/90 font-medium leading-snug">
-                          {feat.text}
-                        </span>
-                      </div>
-                    );
-                  })}
+                {/* Thoughtful Inclusions (shared across all vehicle classes) */}
+                <div className="w-full">
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#DDE8E7]/75 mb-2.5">
+                    Thoughtful Inclusions
+                  </span>
+                  <div className="space-y-2">
+                    {THOUGHTFUL_INCLUSIONS.map((item, idx) => {
+                      const IconComponent = item.icon;
+                      return (
+                        <div key={idx} className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-none bg-[#DDE8E7]/10 border border-[#DDE8E7]/15 backdrop-blur-md flex items-center justify-center shrink-0 text-[#DDE8E7]">
+                            <IconComponent className="w-3.5 h-3.5" aria-hidden="true" />
+                          </span>
+                          <span className="text-xs sm:text-[13px] text-[#DDE8E7]/95 font-medium leading-snug">
+                            {item.text}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2.5 text-[11px] text-[#B7C8C4]/80 leading-snug">
+                    *Luggage capacity to be confirmed for the allocated vehicle
+                  </p>
                 </div>
 
                 {/* Compact Reserve CTA */}

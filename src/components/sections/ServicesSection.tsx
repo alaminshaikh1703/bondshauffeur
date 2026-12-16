@@ -15,9 +15,37 @@ const BookRideModal = dynamic(
 interface ServiceCardData {
   category: string;
   title: string;
+  lead?: string;
   body: string;
   image: string;
   href: string;
+  highlights?: string[];
+}
+
+function getShortCapsules(title: string, category: string, highlights?: string[]): string[] {
+  const shortFromDb = (highlights || [])
+    .map((h) => h.trim())
+    .filter((h) => h.length > 0 && h.length <= 14)
+    .slice(0, 3);
+  if (shortFromDb.length > 0) return shortFromDb;
+
+  const key = `${title} ${category}`.toLowerCase();
+  if (key.includes("airport") || key.includes("arrival") || key.includes("departure")) {
+    return ["Airport", "Meet & Greet", "Private Jet"];
+  }
+  if (key.includes("disposal") || key.includes("hourly") || key.includes("standby") || key.includes("bespoke")) {
+    return ["Hourly", "Full-Day", "Events"];
+  }
+  if (key.includes("intercity") || key.includes("south island") || key.includes("city-to-city") || key.includes("excursion")) {
+    return ["Intercity", "Multi-Day", "Scenic"];
+  }
+  if (key.includes("corporate") || key.includes("executive") || key.includes("enterprise")) {
+    return ["Corporate", "Roadshows", "Delegations"];
+  }
+  if (key.includes("lifestyle") || key.includes("occasion") || key.includes("wedding")) {
+    return ["Weddings", "Dining", "Private"];
+  }
+  return ["Chauffeur", "Tailored", "Discreet"];
 }
 
 const SERVICE_CARDS: ServiceCardData[] = [
@@ -27,6 +55,7 @@ const SERVICE_CARDS: ServiceCardData[] = [
     body: "Seamless meet-and-greet at Queenstown, Auckland, Christchurch, and private jet terminals, with live flight tracking and 60 minutes complimentary wait.",
     image: "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=1080",
     href: "/services",
+    highlights: ["Airport", "Meet & Greet", "Private Jet"],
   },
   {
     category: "Hourly & Standby Hire",
@@ -34,6 +63,7 @@ const SERVICE_CARDS: ServiceCardData[] = [
     body: "One chauffeur, entirely at your disposal, for meetings, dinners, and everything in between.",
     image: "/lifestyle.webp",
     href: "/services",
+    highlights: ["Hourly", "Full-Day", "Events"],
   },
   {
     category: "City-to-City Journeys",
@@ -41,6 +71,7 @@ const SERVICE_CARDS: ServiceCardData[] = [
     body: "Transform long-distance travel across New Zealand into unhurried, restorative time in the cabin.",
     image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=1080&auto=format&fit=crop",
     href: "/services",
+    highlights: ["Intercity", "Multi-Day", "Scenic"],
   },
   {
     category: "Enterprise Solutions",
@@ -48,6 +79,7 @@ const SERVICE_CARDS: ServiceCardData[] = [
     body: "A discreet, centralized executive chauffeur service for delegations, private events, and travel directors.",
     image: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=80&w=1080&auto=format&fit=crop",
     href: "/services",
+    highlights: ["Corporate", "Roadshows", "Delegations"],
   },
 ];
 
@@ -61,24 +93,24 @@ export function ServicesSection({ services }: { services?: ServiceCardData[] }) 
     <>
       <section
         id="services"
-        className="services-section relative z-20 py-24 lg:py-32 px-6 sm:px-10 lg:px-16 bg-[#E4EEEC] text-[#16211E] border-b border-[#1F4D3F]/10 overflow-hidden"
+        className="services-section relative z-20 py-20 lg:py-28 px-6 sm:px-10 lg:px-12 bg-[#E4EEEC] text-[#16211E] border-b border-[#1F4D3F]/10 overflow-hidden"
       >
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           {/* Editorial Centered Header */}
-          <div className="services-heading-block text-center mx-auto max-w-2xl mb-16 sm:mb-20 lg:mb-24">
+          <div className="services-heading-block text-center mx-auto max-w-2xl mb-14 sm:mb-20 lg:mb-22">
             <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#1F4D3F] mb-3.5">
               Our Services
             </span>
             <h2 className="services-title font-editorial text-3xl sm:text-4xl lg:text-[46px] font-medium text-[#1F4D3F] tracking-[-0.01em] leading-[1.14]">
               The art of arriving well.
             </h2>
-            <p className="services-subtitle mt-4 text-[15px] sm:text-base text-[#33453F] font-normal leading-[1.7] tracking-[0.008em] max-w-xl mx-auto">
-              Effortless journeys, tailored to the demands of discerning travelers.
+            <p className="services-subtitle mt-4 text-[15px] sm:text-base text-[#1E2E29] font-normal leading-[1.7] tracking-[0.004em] max-w-2xl mx-auto">
+              From private chauffeur services to bespoke journeys, every arrangement is thoughtfully tailored to your preferences, with comfort, discretion and attention to detail at its heart.
             </p>
           </div>
 
           {/* Alternating 2-Column Editorial Rows */}
-          <div className="space-y-16 sm:space-y-24 lg:space-y-28">
+          <div className="space-y-16 sm:space-y-22 lg:space-y-24">
             {cards.map((card, idx) => {
               const isImageLeft = idx % 2 === 1;
 
@@ -97,17 +129,35 @@ export function ServicesSection({ services }: { services?: ServiceCardData[] }) 
                       delay: prefersReducedMotion ? 0 : 0.08,
                       ease: easeEditorial,
                     }}
-                    className={`order-2 flex flex-col items-start max-w-md ${
+                    className={`order-2 flex flex-col items-start max-w-lg ${
                       isImageLeft ? "lg:order-2 lg:pl-4" : "lg:order-1 lg:pr-4"
                     }`}
                   >
                     <ServiceSticker label={`${card.category} ${card.title}`} className="mb-4" />
-                    <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-editorial font-medium text-[#1F4D3F] tracking-[-0.005em] leading-[1.22] mb-3.5">
+                    <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-editorial font-medium text-[#1F4D3F] tracking-[-0.005em] leading-[1.22] mb-2">
                       {card.title}
                     </h3>
-                    <p className="text-[14.5px] sm:text-[15px] font-normal leading-[1.7] tracking-[0.008em] text-[#33453F] mb-7">
+                    {card.lead && card.lead !== card.body && (
+                      <p className="text-[15px] sm:text-[16px] font-semibold text-[#1F4D3F] leading-[1.45] tracking-[0.005em] mb-2.5">
+                        {card.lead}
+                      </p>
+                    )}
+                    <p className="text-[14.5px] sm:text-[15px] font-normal leading-[1.7] tracking-[0.008em] text-[#1E2E29] mb-5">
                       {card.body}
                     </p>
+                    <div
+                      className="flex flex-wrap items-center gap-1.5 mb-7"
+                      aria-label={`${card.title} specialties`}
+                    >
+                      {getShortCapsules(card.title, card.category, card.highlights).map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center h-6 px-3 rounded-full border border-[#1F4D3F]/45 bg-white/45 backdrop-blur-sm text-[#1F4D3F] text-[9.5px] font-medium uppercase tracking-[0.15em] leading-none whitespace-nowrap shadow-[0_0_14px_rgba(31,77,63,0.16),inset_0_1px_0_rgba(255,255,255,0.75)] transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-out hover:bg-[#1F4D3F] hover:text-[#DDE8E7] hover:border-[#1F4D3F] hover:shadow-[0_0_20px_rgba(31,77,63,0.38),0_4px_12px_rgba(31,77,63,0.2)] hover:-translate-y-px"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                     <button
                       type="button"
                       onClick={() => setBookingService(card.title)}

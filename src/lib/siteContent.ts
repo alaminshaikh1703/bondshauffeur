@@ -4,6 +4,7 @@ import { SITE_CONTACT } from "@/config/site";
 
 export interface ApproachCardContent {
   title: string;
+  lead?: string;
   description: string;
 }
 
@@ -20,6 +21,8 @@ export interface FleetVehicleContent {
   description: string;
   guests: number;
   luggage: number;
+  passengersLabel?: string;
+  luggageLabel?: string;
   isEco?: boolean;
   image: string;
   modalValue: string;
@@ -107,22 +110,25 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
     eyebrow: "The Bond Approach",
     title: "A More Considered Way to Travel.",
     subtitle:
-      "Private mobility is about more than getting from one place to another. It is about how the journey feels.",
+      "Because a journey is about more than getting from one place to another. It's about feeling comfortable, having the details thoughtfully arranged, and knowing you're in good hands along the way.",
     cards: [
       {
-        title: "Considered from the outset",
+        title: "Thoughtful from the Start",
+        lead: "Every journey begins with you.",
         description:
-          "Every journey begins with understanding your requirements and preferences.",
+          "We take the time to understand your plans, preferences and priorities, so each arrangement reflects what matters to you.",
       },
       {
-        title: "Comfort, without compromise",
+        title: "Comfort in Every Detail",
+        lead: "Space to travel at ease.",
         description:
-          "A carefully prepared vehicle and a relaxed environment for the journey ahead.",
+          "From a well-prepared vehicle to a relaxed environment, we pay attention to the details that make the journey more comfortable.",
       },
       {
-        title: "Discreet by nature",
+        title: "Discreet by Nature",
+        lead: "A quiet presence. A thoughtful service.",
         description:
-          "Professional, attentive service that respects your time, privacy and space.",
+          "Professional, considerate service that respects your time, privacy and personal space, allowing you to travel in your own way.",
       },
     ],
   },
@@ -130,7 +136,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
     eyebrow: "The Fleet",
     title: "The Fleet, Considered.",
     subtitle:
-      "Only recent, high-end models equipped for ultimate acoustic comfort, privacy, and discretion.",
+      "Each vehicle is chosen for how it feels inside: quiet, comfortable and private.",
     studioBgImage: "/images/image_1534x705_1.png",
     categories: [
       {
@@ -138,33 +144,37 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
         label: "EXECUTIVE SEDAN",
         vehicles: [
           {
-            id: "sedan-s-class",
-            name: "Mercedes-Benz S-Class",
+            id: "sedan-1",
+            name: "Executive Sedan",
             description:
-              "Our flagship executive limousine. Whisper-quiet acoustic glass, reclining rear lounge seating, and effortless refinement for airport arrivals and private itineraries.",
+              "Refined comfort for private arrivals, business travel and personal journeys.",
             guests: 3,
             luggage: 3,
+            passengersLabel: "2–3 recommended",
+            luggageLabel: "2 large + 1 small",
             image: "/images/First.png",
             modalValue: "Executive Sedan",
             features: [
-              { icon: "car", text: "Mercedes-Benz S-Class, BMW 7 Series, or equivalent flagship." },
-              { icon: "globe", text: "Senior vetted chauffeur with discreet local expertise." },
-              { icon: "amenities", text: "Chilled spring water, onboard Wi-Fi, and multi-device charging." },
+              { icon: "amenities", text: "Device charging" },
+              { icon: "amenities", text: "Complimentary water" },
+              { icon: "globe", text: "Wi-Fi, if equipped" },
             ],
           },
           {
-            id: "sedan-e-class",
-            name: "Mercedes-Benz E-Class",
+            id: "sedan-2",
+            name: "Executive Sedan",
             description:
-              "Tailored for executive meetings, intercity transfers, and daily private standby — pairing timeless cabin comfort with punctual door-to-door service.",
+              "Refined comfort for private arrivals, business travel and personal journeys.",
             guests: 3,
-            luggage: 2,
+            luggage: 3,
+            passengersLabel: "2–3 recommended",
+            luggageLabel: "2 large + 1 small",
             image: "/images/Business.png",
             modalValue: "Executive Sedan",
             features: [
-              { icon: "car", text: "Mercedes-Benz E-Class, Audi A6, BMW 5 Series or similar." },
-              { icon: "globe", text: "Vetted executive chauffeur with live flight & route tracking." },
-              { icon: "amenities", text: "Complimentary bottled water and onboard Wi-Fi." },
+              { icon: "amenities", text: "Device charging" },
+              { icon: "amenities", text: "Complimentary water" },
+              { icon: "globe", text: "Wi-Fi, if equipped" },
             ],
           },
         ],
@@ -174,34 +184,37 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
         label: "LUXURY SUV",
         vehicles: [
           {
-            id: "suv-flagship",
-            name: "All-Wheel Drive Flagship",
+            id: "suv-1",
+            name: "Luxury SUV",
             description:
-              "Elevated comfort and poised all-weather capability for Queenstown, alpine passes, ski transfers, and New Zealand’s private luxury lodges.",
+              "Elevated space and composed comfort for alpine routes, scenic touring and longer journeys.",
             guests: 4,
-            luggage: 4,
+            luggage: 5,
+            passengersLabel: "3–4 recommended",
+            luggageLabel: "3 large + 2 small",
             image: "/images/Business_Green.png",
             modalValue: "Luxury SUV",
             features: [
-              { icon: "car", text: "Range Rover, Mercedes-Benz GLS / EQS SUV or equivalent." },
-              { icon: "globe", text: "Alpine-experienced chauffeur for year-round South Island routes." },
-              { icon: "amenities", text: "Generous luggage capacity with chilled refreshments and Wi-Fi." },
+              { icon: "amenities", text: "Device charging" },
+              { icon: "amenities", text: "Complimentary water" },
+              { icon: "globe", text: "Wi-Fi, if equipped" },
             ],
           },
           {
-            id: "suv-eco",
-            name: "Executive Hybrid SUV",
+            id: "suv-2",
+            name: "Luxury SUV",
             description:
-              "Quiet, low-emission luxury engineered for unhurried scenic journeys and sustainable executive mobility across cities and regional estates.",
+              "Elevated space and composed comfort for alpine routes, scenic touring and longer journeys.",
             guests: 4,
-            luggage: 3,
-            isEco: true,
+            luggage: 5,
+            passengersLabel: "3–4 recommended",
+            luggageLabel: "3 large + 2 small",
             image: "/images/Green.png",
             modalValue: "Luxury SUV",
             features: [
-              { icon: "car", text: "Low-emission luxury hybrid or electric flagship SUV." },
-              { icon: "eco", text: "Whisper-quiet sustainable mobility with zero compromise." },
-              { icon: "amenities", text: "Complimentary spring water, climate comfort, and USB-C charging." },
+              { icon: "amenities", text: "Device charging" },
+              { icon: "amenities", text: "Complimentary water" },
+              { icon: "globe", text: "Wi-Fi, if equipped" },
             ],
           },
         ],
@@ -211,33 +224,37 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
         label: "EXECUTIVE VAN",
         vehicles: [
           {
-            id: "van-v-class",
-            name: "Mercedes-Benz V-Class",
+            id: "van-1",
+            name: "Executive Van",
             description:
-              "A private mobile lounge for families, delegations, and golf or ski groups — offering conference-style leather seating and ample luggage space.",
+              "Generous cabin space for families, small groups and private delegations travelling together.",
             guests: 6,
             luggage: 6,
+            passengersLabel: "Up to 6",
+            luggageLabel: "6 large + 4 small",
             image: "/images/Business_XL.png",
             modalValue: "Executive Van",
             features: [
-              { icon: "car", text: "Mercedes-Benz V-Class AMG Line with leather captain seating." },
-              { icon: "globe", text: "Dedicated chauffeur for multi-day group & lodge itineraries." },
-              { icon: "amenities", text: "Complimentary bottled water, onboard Wi-Fi, and privacy glass." },
+              { icon: "amenities", text: "Device charging" },
+              { icon: "amenities", text: "Complimentary water" },
+              { icon: "globe", text: "Wi-Fi, if equipped" },
             ],
           },
           {
-            id: "van-touring",
-            name: "Executive Group Van",
+            id: "van-2",
+            name: "Executive Van",
             description:
-              "Spacious, refined group transport designed for airport transfers, private excursions, and extended luggage requirements across Aotearoa.",
+              "Generous cabin space for families, small groups and private delegations travelling together.",
             guests: 6,
-            luggage: 5,
+            luggage: 6,
+            passengersLabel: "Up to 6",
+            luggageLabel: "6 large + 4 small",
             image: "/images/Ride_XL.png",
             modalValue: "Executive Van",
             features: [
-              { icon: "car", text: "VW Multivan, Mercedes-Benz Vito Tourer or equivalent." },
-              { icon: "globe", text: "Flight-tracked airport arrivals with full luggage assistance." },
-              { icon: "amenities", text: "Multi-zone cabin climate, chilled water, and device charging." },
+              { icon: "amenities", text: "Device charging" },
+              { icon: "amenities", text: "Complimentary water" },
+              { icon: "globe", text: "Wi-Fi, if equipped" },
             ],
           },
         ],

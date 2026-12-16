@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Preloader from "@/components/Preloader";
 import { TrackingScripts } from "@/components/TrackingScripts";
 import { prisma } from "@/lib/prisma";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bondchauffeur.co.nz";
 
@@ -74,7 +82,7 @@ export default async function RootLayout({
     .catch(() => null);
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={plusJakartaSans.variable} suppressHydrationWarning>
       <body
         suppressHydrationWarning
         className="min-h-screen bg-[#141C1A] text-[#F6F9F8] font-sans antialiased selection:bg-[#1F4D3F] selection:text-[#F6F9F8]"

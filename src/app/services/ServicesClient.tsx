@@ -23,6 +23,7 @@ const BookRideModal = dynamic(
 interface CoreService {
   id: string;
   title: string;
+  lead?: string;
   description: string;
   image: string;
   items: string[];
@@ -49,78 +50,96 @@ const CORE_SERVICES: CoreService[] = [
   {
     id: "private-arrival-departure",
     title: "Private Arrival & Departure",
+    lead: "Arrive without the rush.",
     description:
-      "Seamless meet-and-greet at Queenstown, Auckland, Christchurch, Wellington, and private jet terminals, with live flight tracking and complimentary waiting time.",
+      "Your chauffeur follows your flight, meets you on arrival and takes you directly to your destination, with nothing left to organise.",
     image:
       "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=1080",
     items: [
-      "Private Airport & Inter-Airport Transfers",
-      "Meet & Greet Arrivals",
-      "Hotel & Private Residence Transfers",
-    ],
-  },
-  {
-    id: "executive-corporate-mobility",
-    title: "Executive & Corporate Mobility",
-    description:
-      "Discreet, punctual ground transport tailored for executives, visiting delegations, roadshows, and corporate travel directors across New Zealand.",
-    image: "/sedan.webp",
-    items: [
-      "Executive Chauffeur & Roadshows",
-      "Corporate Travel Accounts",
-      "VIP Guest & Delegation Transport",
+      "Airport collections and departures, hotel transfers and residence pickups. Flight monitoring and meet-and-greet available on request.",
     ],
   },
   {
     id: "chauffeur-at-your-disposal",
     title: "Chauffeur at Your Disposal",
+    lead: "One chauffeur. Your whole day.",
     description:
-      "One dedicated chauffeur, entirely on your schedule — for back-to-back meetings, private dining, multi-stop appointments, and unhurried days.",
+      "A dedicated chauffeur and vehicle stay with you from the first appointment to the last, waiting, adjusting and ready when plans change.",
     image:
       "https://images.unsplash.com/photo-1563720223185-11003d516935?q=80&w=1080&auto=format&fit=crop",
     items: [
-      "Hourly, Half-Day & Full-Day Charter",
-      "Dedicated Chauffeur Standby",
-      "Flexible Multi-Stop Itineraries",
+      "Available by the hour, half-day or full day for meetings, shopping, errands and changing plans.",
     ],
   },
   {
     id: "intercity-private-journeys",
     title: "Intercity & Private Journeys",
+    lead: "The long way, in comfort.",
     description:
-      "Transform long-distance travel between New Zealand’s cities and alpine regions into quiet, restorative time in the cabin.",
+      "Cross the South Island without timetables or transfers, and stop where the view deserves it.",
+    image: "/lifestyle.webp",
+    items: [
+      "Point-to-point and multi-stop routes between Christchurch, Aoraki / Mount Cook, Tekapo, Queenstown and beyond.",
+    ],
+  },
+  {
+    id: "private-concierge-journey-planning",
+    title: "Private Concierge & Journey Planning",
+    lead: "Leave the arrangements to us.",
+    description:
+      "We look after the wider trip, so your time goes to enjoying it.",
     image:
       "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=1080&auto=format&fit=crop",
     items: [
-      "Christchurch to Queenstown & Aoraki / Mount Cook",
-      "Queenstown to Wānaka & Southern Lakes",
-      "Bespoke Multi-Destination Transfers",
+      "Itinerary planning, accommodation enquiries and selected experiences, coordinated with trusted local partners.",
+      "Enquire with our concierge team.",
     ],
   },
   {
-    id: "private-excursions-bespoke-journeys",
-    title: "Private Excursions & Bespoke Journeys",
+    id: "executive-corporate-mobility",
+    title: "Executive & Corporate Mobility",
+    lead: "Composed. Punctual. Discreet.",
     description:
-      "Curated single-day and multi-day private touring across the South and North Islands, paced entirely around your preferences.",
+      "Chauffeured ground transport for executives, visiting guests and corporate events, managed with close attention to your schedule.",
+    image: "/sedan.webp",
+    items: [
+      "Executive chauffeur services, delegation transport, roadshows, multi-vehicle coordination and corporate accounts, by arrangement.",
+    ],
+  },
+  {
+    id: "private-scenic-excursions",
+    title: "Private Scenic Excursions",
+    lead: "Discover more, at your own pace.",
+    description:
+      "Spend a day seeing the South Island through a personal lens, with no tour groups and no fixed stops, then return where you began.",
     image:
       "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?q=80&w=1080&auto=format&fit=crop",
     items: [
-      "Private Scenic Day Excursions",
-      "Multi-Day South Island Itineraries",
-      "Luxury Lodge & Winery Touring",
+      "Day excursions from Christchurch to Tekapo, Akaroa, Aoraki / Mount Cook and beyond, shaped around your interests.",
     ],
   },
   {
-    id: "private-lifestyle-special-occasions",
-    title: "Private Lifestyle & Special Occasions",
+    id: "occasions-wellness-travel",
+    title: "Occasions & Wellness Travel",
+    lead: "For the occasions worth celebrating.",
     description:
-      "Thoughtful, attentive chauffeur arrangements for weddings, private celebrations, wellness retreats, dining, and family travel.",
+      "Reach life's milestones with ease, or begin a retreat the moment you leave home.",
     image:
       "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?q=80&w=1080&auto=format&fit=crop",
     items: [
-      "Wedding & Private Event Chauffeur",
-      "Dining, Shopping & Retreat Transfers",
-      "Family & Personal Travel Arrangements",
+      "Weddings, anniversaries, celebration dinners, private events, and spa and wellness retreat transfers.",
+    ],
+  },
+  {
+    id: "moments-by-bond",
+    title: "Moments by Bond",
+    lead: "Thoughtful gestures, beautifully arranged.",
+    description:
+      "When you can't be there, we deliver the gesture for you, with thought and a personal touch.",
+    image:
+      "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=80&w=1080&auto=format&fit=crop",
+    items: [
+      "Flowers, gifts, birthday and anniversary surprises, and welcome arrangements.",
     ],
   },
 ];
@@ -184,25 +203,139 @@ export default function ServicesClient({
       {/* Solid Dark Forest Header Backdrop for Fixed Navbar */}
       <div className="w-full h-20 sm:h-24 bg-[#141C1A] shrink-0" aria-hidden="true" />
 
-      {/* 1. Six Core Services — Alternating 2-Column Editorial Layout (matching Homepage) */}
+      {/* 1. Eight Core Services — Alternating 2-Column Editorial Layout (matching Homepage) */}
       <section
         aria-label="Core chauffeur services"
-        className="w-full py-16 sm:py-24 lg:py-28 px-6 sm:px-10 lg:px-16 bg-[#E4EEEC] text-[#16211E] border-b border-[#1F4D3F]/10"
+        className="w-full py-16 sm:py-22 lg:py-26 px-6 sm:px-10 lg:px-12 bg-[#E4EEEC] text-[#16211E] border-b border-[#1F4D3F]/10"
       >
-        <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: easeEditorial }}
-            className="text-center mx-auto max-w-2xl mb-16 sm:mb-20 lg:mb-24"
-          >
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#1F4D3F] mb-3.5">
+        <div className="max-w-7xl mx-auto">
+          {/* Masked Line-by-Line Editorial Page Header */}
+          <div className="text-center mx-auto max-w-3xl mb-14 sm:mb-18 lg:mb-20">
+            <motion.span
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: easeEditorial }}
+              className="block text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F4D3F] mb-4"
+            >
               Our Services
-            </span>
-            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[48px] font-medium text-[#1F4D3F] tracking-[-0.01em] leading-[1.14]">
-              Private Mobility, Thoughtfully Arranged.
+            </motion.span>
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[58px] font-medium text-[#1F4D3F] tracking-[-0.015em] leading-[1.08]">
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  initial={prefersReducedMotion ? { y: 0 } : { y: "105%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.78, delay: prefersReducedMotion ? 0 : 0.06, ease: easeEditorial }}
+                  className="block"
+                >
+                  Private Mobility,
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  initial={prefersReducedMotion ? { y: 0 } : { y: "105%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.78, delay: prefersReducedMotion ? 0 : 0.16, ease: easeEditorial }}
+                  className="block"
+                >
+                  Thoughtfully Arranged.
+                </motion.span>
+              </span>
             </h1>
-          </motion.div>
+          </div>
+
+          {/* Modern Editorial Narrative — A More Considered Way to Travel */}
+          <div className="mb-18 sm:mb-24 lg:mb-28">
+            <motion.div
+              initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.9, delay: prefersReducedMotion ? 0 : 0.2, ease: easeEditorial }}
+              className="h-px w-full bg-[#1F4D3F]/20 origin-left"
+              aria-hidden="true"
+            />
+
+            {/* Top Statement Band: Eyebrow Left + Display Pull-Lead Right */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 pt-9 sm:pt-12 pb-9 sm:pb-12 items-baseline">
+              <motion.div
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.68, delay: prefersReducedMotion ? 0 : 0.24, ease: easeEditorial }}
+                className="lg:col-span-4"
+              >
+                <h2 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-[#1F4D3F]">
+                  A More Considered Way to Travel
+                </h2>
+              </motion.div>
+
+              <motion.div
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.76, delay: prefersReducedMotion ? 0 : 0.3, ease: easeEditorial }}
+                className="lg:col-span-8"
+              >
+                <p className="font-editorial text-2xl sm:text-[30px] lg:text-[36px] font-medium leading-[1.22] tracking-[-0.01em] text-[#1F4D3F] max-w-3xl">
+                  At Bond, we believe a well-arranged journey should feel effortless.
+                </p>
+              </motion.div>
+            </div>
+
+            {/* 2x2 Architectural Story Grid — Clean, Airy, Scannable */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-16 gap-y-8 lg:gap-y-10">
+              {[
+                {
+                  num: "01",
+                  text: "From the moment you are collected to the moment you arrive, every detail deserves attention. The timing, the route, the comfort, the welcome and the thoughtful touches that make travelling feel personal.",
+                },
+                {
+                  num: "02",
+                  text: "Based in Christchurch, known as the Garden City, Bond is a private mobility and concierge house bringing together personal chauffeur services, considered travel arrangements and bespoke journeys across New Zealand's South Island.",
+                },
+                {
+                  num: "03",
+                  text: "Bond is built around a simple belief: private travel should feel personal, considered and effortless. We believe exceptional service is found in the details that others might overlook — the way a journey is planned, the care taken with each collection and the understanding of what matters to you.",
+                },
+                {
+                  num: "04",
+                  text: "Whether travelling for business, arriving for a special occasion or discovering somewhere extraordinary, our approach remains the same: thoughtful planning, discreet service and care in every detail.",
+                },
+              ].map((chapter, idx) => (
+                <motion.div
+                  key={chapter.num}
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.68,
+                    delay: prefersReducedMotion ? 0 : 0.1 + idx * 0.08,
+                    ease: easeEditorial,
+                  }}
+                  className="group relative pt-5 border-t border-[#1F4D3F]/15 hover:border-[#1F4D3F]/45 transition-colors duration-300"
+                >
+                  <span className="block text-[10px] font-semibold tracking-[0.22em] text-[#1F4D3F]/65 mb-2.5 tabular-nums">
+                    {chapter.num}
+                  </span>
+                  <p className="text-[14.5px] sm:text-[15.5px] font-normal leading-[1.78] tracking-[0.004em] text-[#1E2E29]">
+                    {chapter.text}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Editorial Closing Signature Bar */}
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.7, delay: prefersReducedMotion ? 0 : 0.18, ease: easeEditorial }}
+              className="mt-10 sm:mt-12 pt-6 pb-2 border-t border-b border-[#1F4D3F]/18 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            >
+              <p className="font-editorial text-lg sm:text-[21px] font-medium text-[#1F4D3F] tracking-[-0.005em]">
+                Bond Chauffeur. Every journey. Considered.
+              </p>
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#1F4D3F]/75">
+                Christchurch · South Island · New Zealand
+              </span>
+            </motion.div>
+          </div>
 
           <div className="space-y-16 sm:space-y-24 lg:space-y-28">
             {serviceList.map((service, idx) => {
@@ -223,23 +356,28 @@ export default function ServicesClient({
                       delay: prefersReducedMotion ? 0 : 0.08,
                       ease: easeEditorial,
                     }}
-                    className={`order-2 flex flex-col items-start max-w-md ${
+                    className={`order-2 flex flex-col items-start max-w-lg ${
                       isImageLeft ? "lg:order-2 lg:pl-4" : "lg:order-1 lg:pr-4"
                     }`}
                   >
                     <ServiceSticker label={service.title} className="mb-4" />
-                    <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-editorial font-medium text-[#1F4D3F] tracking-[-0.005em] leading-[1.22] mb-3.5">
+                    <h3 className="text-2xl sm:text-[28px] lg:text-[32px] font-editorial font-medium text-[#1F4D3F] tracking-[-0.005em] leading-[1.22] mb-2">
                       {service.title}
                     </h3>
-                    <p className="text-[14.5px] sm:text-[15px] font-normal leading-[1.7] tracking-[0.008em] text-[#33453F] mb-5">
+                    {service.lead && service.lead !== service.description && (
+                      <p className="text-[15px] sm:text-[16px] font-semibold text-[#1F4D3F] leading-[1.45] tracking-[0.005em] mb-3">
+                        {service.lead}
+                      </p>
+                    )}
+                    <p className="text-[14.5px] sm:text-[15px] font-normal leading-[1.7] tracking-[0.008em] text-[#1E2E29] mb-5">
                       {service.description}
                     </p>
 
-                    <ul className="space-y-1.5 mb-7 border-l border-[#1F4D3F]/25 pl-4">
+                    <ul className="space-y-1.5 mb-7 border-l border-[#1F4D3F]/30 pl-4">
                       {service.items.map((item) => (
                         <li
                           key={item}
-                          className="text-xs sm:text-sm text-[#4A5B56] font-normal leading-snug"
+                          className="text-xs sm:text-sm text-[#2C3D38] font-normal leading-snug"
                         >
                           {item}
                         </li>
@@ -307,9 +445,9 @@ export default function ServicesClient({
       {/* 3. Thoughtful Details — Moments by Bond & Bond Private Delivery (Minimal & Sharp) */}
       <section
         aria-label="Bespoke delivery services"
-        className="w-full py-20 lg:py-28 px-6 sm:px-10 lg:px-16 bg-[#F6F9F8] text-[#16211E] border-b border-[#1F4D3F]/10"
+        className="w-full py-18 lg:py-24 px-6 sm:px-10 lg:px-12 bg-[#F6F9F8] text-[#16211E] border-b border-[#1F4D3F]/10"
       >
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <motion.div
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -343,10 +481,10 @@ export default function ServicesClient({
                   <h3 className="text-2xl sm:text-[26px] font-editorial font-normal text-[#1F4D3F] tracking-tight mb-3">
                     {item.title}
                   </h3>
-                  <p className="text-sm sm:text-[15px] text-[#33453F] font-light leading-relaxed mb-3">
+                  <p className="text-sm sm:text-[15px] text-[#1E2E29] font-normal leading-relaxed mb-3">
                     {item.description}
                   </p>
-                  <p className="text-xs sm:text-sm italic text-[#4A5B56] mb-7">
+                  <p className="text-xs sm:text-sm italic text-[#2C3D38] mb-7">
                     {item.tagline}
                   </p>
                 </div>
@@ -369,7 +507,7 @@ export default function ServicesClient({
       </section>
 
       {/* 4. Clean Concierge CTA Band */}
-      <section className="w-full py-20 lg:py-24 px-6 sm:px-10 lg:px-16 bg-[#141C1A] text-[#F6F9F8] border-b border-[#DDE8E7]/12">
+      <section className="w-full py-18 lg:py-22 px-6 sm:px-10 lg:px-12 bg-[#141C1A] text-[#F6F9F8] border-b border-[#DDE8E7]/12">
         <motion.div
           initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

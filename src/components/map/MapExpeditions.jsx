@@ -110,22 +110,22 @@ export default function MapExpeditions({ className = "", content = null }) {
       className={`relative z-20 bg-[#F6F9F8] text-[#16211E] ${className}`.trim()}
     >
       {/* 1) Solid Background Text Header Block */}
-      <div className="bg-[#F6F9F8] pt-28 md:pt-36 pb-16 md:pb-20 px-6">
+      <div className="bg-[#F6F9F8] pt-16 md:pt-22 pb-10 md:pb-14 px-6 sm:px-10 lg:px-12">
         <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
-          <span className="text-[#1F4D3F] text-xs tracking-[0.26em] font-semibold uppercase mb-4">
+          <span className="text-[#1F4D3F] text-[11px] tracking-[0.26em] font-semibold uppercase mb-3.5">
             {eyebrow}
           </span>
-          <h2 className="text-[44px] sm:text-[56px] md:text-[80px] leading-[1.05] font-display font-normal text-[#1F4D3F]">
+          <h2 className="text-[38px] sm:text-[50px] md:text-[64px] leading-[1.08] font-display font-medium text-[#1F4D3F] tracking-[-0.015em]">
             {headerTitle}
           </h2>
-          <p className="text-sm sm:text-base max-w-2xl mx-auto text-center mt-6 text-[#33453F] font-light leading-relaxed">
+          <p className="text-sm sm:text-base max-w-2xl mx-auto text-center mt-5 text-[#1E2E29] font-normal leading-[1.7]">
             {headerDescription}
           </p>
           <a
             href={getEscapeDestinationUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#1F4D3F] hover:bg-[#173B30] px-7 py-3.5 rounded-none text-xs tracking-[0.18em] uppercase mt-8 text-[#DDE8E7] transition-[background-color,box-shadow] duration-200 hover:shadow-[0_10px_24px_rgba(31,77,63,0.22)] font-semibold"
+            className="bg-[#1F4D3F] hover:bg-[#173B30] px-7 py-3.5 rounded-none text-[11px] tracking-[0.18em] uppercase mt-7 text-[#DDE8E7] transition-[background-color,box-shadow] duration-200 hover:shadow-[0_10px_24px_rgba(31,77,63,0.22)] font-semibold"
           >
             {buttonText}
           </a>

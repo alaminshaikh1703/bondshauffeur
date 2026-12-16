@@ -52,6 +52,7 @@ export default async function ServicesPage() {
     return {
       id: s.slug || s.id,
       title: s.title,
+      lead: s.subtitle || undefined,
       description: s.description || s.subtitle,
       image: s.imageUrl,
       items,

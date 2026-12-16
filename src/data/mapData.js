@@ -1,7 +1,7 @@
 export const expeditionsHeader = {
-  title: 'Adventure across two extraordinary islands',
+  title: 'Two islands. Countless ways to discover them.',
   description:
-    "Journey with us on fully customized private itineraries through New Zealand's diverse landscapes — where Alpine peaks rise above mirror lakes, remote fiords invite exploration, and pristine coastlines awaken your inner explorer.",
+    'From the stillness of alpine lakes to the grandeur of remote fiords and the quiet beauty of untouched coastlines, discover New Zealand through privately tailored journeys, thoughtfully shaped around you.',
   buttonText: 'EXPLORE OUR DESTINATIONS',
 };
 

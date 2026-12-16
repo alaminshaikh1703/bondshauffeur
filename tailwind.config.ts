@@ -51,11 +51,11 @@ const config: Config = {
       fontFamily: {
         display: ["'Forma DJR Deck'", "Arial", "sans-serif"],
         serif: ["'Forma DJR Deck'", "Arial", "sans-serif"],
-        sans: ["'Forma DJR Micro'", "Arial", "sans-serif"],
+        sans: ["var(--font-jakarta)", "'Plus Jakarta Sans'", "system-ui", "sans-serif"],
         heading: ["'Forma DJR Deck'", "Arial", "sans-serif"],
-        body: ["'Forma DJR Micro'", "Arial", "sans-serif"],
+        body: ["var(--font-jakarta)", "'Plus Jakarta Sans'", "system-ui", "sans-serif"],
         deck: ["'Forma DJR Deck'", "Arial", "sans-serif"],
-        micro: ["'Forma DJR Micro'", "Arial", "sans-serif"],
+        micro: ["var(--font-jakarta)", "'Plus Jakarta Sans'", "system-ui", "sans-serif"],
       },
       boxShadow: {
         glass: "0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.12)",

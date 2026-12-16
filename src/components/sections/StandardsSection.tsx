@@ -7,19 +7,22 @@ import type { ApproachContent } from "@/lib/siteContent";
 
 const DEFAULT_CARDS = [
   {
-    title: "Considered from the outset",
+    title: "Thoughtful from the Start",
+    lead: "Every journey begins with you.",
     description:
-      "Every journey begins with understanding your requirements and preferences.",
+      "We take the time to understand your plans, preferences and priorities, so each arrangement reflects what matters to you.",
   },
   {
-    title: "Comfort, without compromise",
+    title: "Comfort in Every Detail",
+    lead: "Space to travel at ease.",
     description:
-      "A carefully prepared vehicle and a relaxed environment for the journey ahead.",
+      "From a well-prepared vehicle to a relaxed environment, we pay attention to the details that make the journey more comfortable.",
   },
   {
-    title: "Discreet by nature",
+    title: "Discreet by Nature",
+    lead: "A quiet presence. A thoughtful service.",
     description:
-      "Professional, attentive service that respects your time, privacy and space.",
+      "Professional, considerate service that respects your time, privacy and personal space, allowing you to travel in your own way.",
   },
 ];
 
@@ -30,28 +33,28 @@ export function StandardsSection({ content }: { content?: ApproachContent }) {
   const title = content?.title || "A More Considered Way to Travel.";
   const subtitle =
     content?.subtitle ||
-    "Private mobility is about more than getting from one place to another. It is about how the journey feels.";
+    "Because a journey is about more than getting from one place to another. It's about feeling comfortable, having the details thoughtfully arranged, and knowing you're in good hands along the way.";
   const cards = content?.cards && content.cards.length > 0 ? content.cards : DEFAULT_CARDS;
 
   return (
     <section
       id="standards"
-      className="standards-section relative z-20 py-16 lg:py-22 px-6 sm:px-10 lg:px-16 bg-[#F6F9F8] text-[#16211E] border-b border-[#1F4D3F]/10 overflow-hidden"
+      className="standards-section relative z-20 py-16 lg:py-22 px-6 sm:px-10 lg:px-12 bg-[#F6F9F8] text-[#16211E] border-b border-[#1F4D3F]/10 overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <FadeIn className="text-center mx-auto max-w-2xl mb-10 lg:mb-12">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#4A5B56] mb-3.5">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.26em] text-[#1F4D3F] mb-3.5">
             {eyebrow}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-editorial font-medium tracking-[-0.01em] leading-[1.14] text-[#1F4D3F] mb-4">
             {title}
           </h2>
-          <p className="text-[15px] sm:text-base text-[#4A5B56] font-normal leading-[1.7] tracking-[0.008em] max-w-xl mx-auto">
+          <p className="text-[15px] sm:text-base text-[#1E2E29] font-normal leading-[1.7] tracking-[0.004em] max-w-2xl mx-auto">
             {subtitle}
           </p>
         </FadeIn>
 
-        {/* 3 Editorial Cards aligned to max-w-6xl matching Services */}
+        {/* 3 Editorial Cards aligned to max-w-7xl */}
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {cards.map((card, idx) => {
             const Icon = CARD_ICONS[idx % CARD_ICONS.length];
@@ -67,10 +70,15 @@ export function StandardsSection({ content }: { content?: ApproachContent }) {
                   <Icon className="w-5 h-5" strokeWidth={1.4} />
                 </div>
 
-                <h3 className="text-lg sm:text-[21px] font-editorial font-medium text-[#1F4D3F] tracking-normal leading-[1.3] mb-2.5">
+                <h3 className="text-lg sm:text-[21px] font-editorial font-medium text-[#1F4D3F] tracking-normal leading-[1.3] mb-1.5">
                   {card.title}
                 </h3>
-                <p className="text-[14px] sm:text-[14.5px] text-[#4A5B56] font-normal leading-[1.68] tracking-[0.008em]">
+                {card.lead && (
+                  <p className="text-[13.5px] sm:text-[14px] text-[#1F4D3F] font-semibold leading-[1.5] tracking-[0.005em] mb-2.5">
+                    {card.lead}
+                  </p>
+                )}
+                <p className="text-[14px] sm:text-[14.5px] text-[#243631] font-normal leading-[1.68] tracking-[0.008em]">
                   {card.description}
                 </p>
               </StaggerItem>

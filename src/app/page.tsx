@@ -26,13 +26,24 @@ export default async function Home() {
     getAllSiteContent(),
   ]);
 
-  const mappedServices = homeServices.map((s) => ({
-    category: s.shortTitle || s.categoryLabel,
-    title: s.title,
-    body: s.subtitle,
-    image: s.imageUrl,
-    href: "/services",
-  }));
+  const mappedServices = homeServices.map((s) => {
+    let highlights: string[] = [];
+    try {
+      const parsed = JSON.parse(s.highlights || "[]");
+      if (Array.isArray(parsed)) highlights = parsed.map(String).filter(Boolean).slice(0, 4);
+    } catch {
+      highlights = [];
+    }
+    return {
+      category: s.shortTitle || s.categoryLabel,
+      title: s.title,
+      lead: s.subtitle || undefined,
+      body: s.description || s.subtitle,
+      image: s.imageUrl,
+      href: "/services",
+      highlights,
+    };
+  });
 
   return (
     <main className="min-h-screen flex flex-col bg-[#141C1A] w-full max-w-full overflow-x-clip">

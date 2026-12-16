@@ -27,16 +27,8 @@
 
 @font-face {
   font-family: "Forma DJR Micro";
-  src: url("/fonts/FormaDJRMicro-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Forma DJR Micro";
   src: url("/fonts/FormaDJRMicro-Medium.woff2") format("woff2");
-  font-weight: 500;
+  font-weight: 300 500;
   font-style: normal;
   font-display: swap;
 }
@@ -55,7 +47,7 @@
 
 :root {
   --font-heading: "Forma DJR Deck", Arial, sans-serif;
-  --font-body: "Forma DJR Micro", Arial, sans-serif;
+  --font-body: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   --background: #141C1A;
   --foreground: #F6F9F8;
   --color-dark: #141C1A;
@@ -65,9 +57,9 @@
   --color-forest: #1F4D3F;
   --color-forest-hover: #173B30;
   --color-ice-sage: #DDE8E7;
-  --color-ink: #16211E;
-  --color-ink-secondary: #33453F;
-  --color-ink-muted: #4A5B56;
+  --color-ink: #141E1B;
+  --color-ink-secondary: #1E2E29;
+  --color-ink-muted: #2C3D38;
   --color-primary: #141C1A;
   --color-on-primary: #F6F9F8;
   --color-secondary: #1A2421;
@@ -93,10 +85,11 @@ html {
 body {
   color: #F6F9F8;
   background-color: #141C1A;
-  font-family: "Forma DJR Micro", Arial, sans-serif;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 16px;
-  line-height: 1.65;
-  letter-spacing: 0.008em;
+  font-weight: 400;
+  line-height: 1.68;
+  letter-spacing: 0.004em;
   font-kerning: normal;
   font-feature-settings: "kern" 1, "liga" 1;
   overflow-x: clip;

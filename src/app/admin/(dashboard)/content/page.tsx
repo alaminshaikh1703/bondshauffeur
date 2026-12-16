@@ -207,6 +207,20 @@ export default function AdminContentPage() {
                   />
                 </div>
                 <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Lead Line</label>
+                  <input
+                    type="text"
+                    value={card.lead || ""}
+                    onChange={(e) => {
+                      const cards = content.approach.cards.map((c, i) =>
+                        i === idx ? { ...c, lead: e.target.value } : c
+                      );
+                      setContent({ ...content, approach: { ...content.approach, cards } });
+                    }}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                  />
+                </div>
+                <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1">Description</label>
                   <textarea
                     rows={3}
