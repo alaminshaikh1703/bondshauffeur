@@ -1,15 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Upload, Check, Loader2 } from "lucide-react";
+import { Upload, Check, Loader2, Plus, Trash2, ImageOff } from "lucide-react";
 import type { SiteContentMap, SiteSectionKey } from "@/lib/siteContent";
 
-type ContentTab = "approach" | "destinations" | "delivery" | "footer";
+type ContentTab = "approach" | "partners" | "destinations" | "footer";
 
 const TABS: { key: ContentTab; label: string }[] = [
   { key: "approach", label: "The Bond Approach" },
+  { key: "partners", label: "Partners" },
   { key: "destinations", label: "Destinations & Map" },
-  { key: "delivery", label: "Moments & Delivery" },
   { key: "footer", label: "Footer & Contact" },
 ];
 
@@ -240,7 +240,198 @@ export default function AdminContentPage() {
         </div>
       )}
 
-      {/* TAB 2: DESTINATIONS & MAP */}
+      {/* TAB 2: PARTNERS */}
+      {activeTab === "partners" && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-gray-900">Partners Section Header</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  if (content.partners.items.length >= 16) return;
+                  setContent({
+                    ...content,
+                    partners: {
+                      ...content.partners,
+                      items: [
+                        ...content.partners.items,
+                        {
+                          id: `partner-${Date.now()}`,
+                          name: "New Partner",
+                          logoUrl: "",
+                          websiteUrl: "",
+                        },
+                      ],
+                    },
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E4EEEC] hover:bg-[#DDE8E7] text-[#1F4D3F] text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Partner</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Eyebrow (optional)</label>
+                <input
+                  type="text"
+                  value={content.partners.eyebrow}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      partners: { ...content.partners, eyebrow: e.target.value },
+                    })
+                  }
+                  className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Section Title</label>
+                <input
+                  type="text"
+                  value={content.partners.title}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      partners: { ...content.partners, title: e.target.value },
+                    })
+                  }
+                  className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {content.partners.items.map((partner, idx) => (
+              <div
+                key={partner.id || idx}
+                className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3.5"
+              >
+                <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#1F4D3F]">
+                    Partner {idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setContent({
+                        ...content,
+                        partners: {
+                          ...content.partners,
+                          items: content.partners.items.filter((_, i) => i !== idx),
+                        },
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 border border-red-200/70 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
+                  </button>
+                </div>
+
+                {/* Logo Preview + Upload + Remove */}
+                <div className="flex items-center gap-4 p-3 rounded-xl bg-[#F6F9F8] border border-gray-200">
+                  <div className="w-28 h-14 rounded-lg bg-white border border-gray-200 flex items-center justify-center p-2 shrink-0">
+                    {partner.logoUrl ? (
+                      <img
+                        src={partner.logoUrl}
+                        alt={partner.name}
+                        className="max-w-full max-h-full object-contain"
+                      />
+                    ) : (
+                      <ImageOff className="w-4 h-4 text-gray-400" />
+                    )}
+                  </div>
+                  <div className="flex-1 flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1F4D3F] hover:bg-[#173B30] text-white text-xs font-medium cursor-pointer transition-colors">
+                      {uploadingKey === `partner-${partner.id}` ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5" />
+                      )}
+                      <span>{partner.logoUrl ? "Replace Logo" : "Upload Logo"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            uploadImage(f, `partner-${partner.id}`, (url) => {
+                              setContent((prev) => {
+                                if (!prev) return prev;
+                                const items = prev.partners.items.map((p, i) =>
+                                  i === idx ? { ...p, logoUrl: url } : p
+                                );
+                                return { ...prev, partners: { ...prev.partners, items } };
+                              });
+                            });
+                          }
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    {partner.logoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const items = content.partners.items.map((p, i) =>
+                            i === idx ? { ...p, logoUrl: "" } : p
+                          );
+                          setContent({ ...content, partners: { ...content.partners, items } });
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 border border-red-200 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove Logo</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Partner Name</label>
+                  <input
+                    type="text"
+                    value={partner.name}
+                    onChange={(e) => {
+                      const items = content.partners.items.map((p, i) =>
+                        i === idx ? { ...p, name: e.target.value } : p
+                      );
+                      setContent({ ...content, partners: { ...content.partners, items } });
+                    }}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    Website URL (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={partner.websiteUrl || ""}
+                    placeholder="https://partner-website.co.nz"
+                    onChange={(e) => {
+                      const items = content.partners.items.map((p, i) =>
+                        i === idx ? { ...p, websiteUrl: e.target.value } : p
+                      );
+                      setContent({ ...content, partners: { ...content.partners, items } });
+                    }}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs font-mono"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: DESTINATIONS & MAP */}
       {activeTab === "destinations" && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4">
@@ -429,110 +620,6 @@ export default function AdminContentPage() {
                   }}
                   className="w-full px-3 py-1.5 rounded-lg border border-gray-200 text-xs resize-none"
                 />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 3: MOMENTS & DELIVERY */}
-      {activeTab === "delivery" && (
-        <div className="space-y-5">
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Eyebrow</label>
-              <input
-                type="text"
-                value={content.delivery.eyebrow}
-                onChange={(e) =>
-                  setContent({
-                    ...content,
-                    delivery: { ...content.delivery, eyebrow: e.target.value },
-                  })
-                }
-                className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Section Heading</label>
-              <input
-                type="text"
-                value={content.delivery.title}
-                onChange={(e) =>
-                  setContent({
-                    ...content,
-                    delivery: { ...content.delivery, title: e.target.value },
-                  })
-                }
-                className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {content.delivery.items.map((item, idx) => (
-              <div
-                key={item.id}
-                className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-3"
-              >
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Title</label>
-                  <input
-                    type="text"
-                    value={item.title}
-                    onChange={(e) => {
-                      const items = content.delivery.items.map((x, i) =>
-                        i === idx ? { ...x, title: e.target.value } : x
-                      );
-                      setContent({ ...content, delivery: { ...content.delivery, items } });
-                    }}
-                    className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm font-semibold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Description</label>
-                  <textarea
-                    rows={3}
-                    value={item.description}
-                    onChange={(e) => {
-                      const items = content.delivery.items.map((x, i) =>
-                        i === idx ? { ...x, description: e.target.value } : x
-                      );
-                      setContent({ ...content, delivery: { ...content.delivery, items } });
-                    }}
-                    className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm resize-none"
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">Tagline</label>
-                    <input
-                      type="text"
-                      value={item.tagline}
-                      onChange={(e) => {
-                        const items = content.delivery.items.map((x, i) =>
-                          i === idx ? { ...x, tagline: e.target.value } : x
-                        );
-                        setContent({ ...content, delivery: { ...content.delivery, items } });
-                      }}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">CTA Label</label>
-                    <input
-                      type="text"
-                      value={item.ctaLabel}
-                      onChange={(e) => {
-                        const items = content.delivery.items.map((x, i) =>
-                          i === idx ? { ...x, ctaLabel: e.target.value } : x
-                        );
-                        setContent({ ...content, delivery: { ...content.delivery, items } });
-                      }}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
-                    />
-                  </div>
-                </div>
               </div>
             ))}
           </div>

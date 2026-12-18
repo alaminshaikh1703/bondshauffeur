@@ -23,6 +23,7 @@ export async function GET(request: Request) {
   const leads = await prisma.lead.findMany({
     where,
     orderBy: { createdAt: "desc" },
+    take: 250,
   });
 
   return NextResponse.json({ leads });

@@ -200,9 +200,18 @@ const INITIAL_SERVICES = [
 async function main() {
   await prisma.$queryRawUnsafe("PRAGMA journal_mode = WAL;");
 
-  // 1. Seed default Admin & Moderator accounts
-  const adminHash = await bcrypt.hash("Admin@1234", 12);
-  const modHash = await bcrypt.hash("Mod@1234", 12);
+  // 1. Seed default Admin & Moderator accounts from environment variables
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const modPassword = process.env.SEED_MOD_PASSWORD;
+
+  if (process.env.NODE_ENV === "production" && (!adminPassword || !modPassword)) {
+    throw new Error(
+      "SEED_ADMIN_PASSWORD and SEED_MOD_PASSWORD must be set in environment variables before seeding in production."
+    );
+  }
+
+  const adminHash = await bcrypt.hash(adminPassword || "ChangeMe-Admin-Dev-Only!", 12);
+  const modHash = await bcrypt.hash(modPassword || "ChangeMe-Mod-Dev-Only!", 12);
 
   await prisma.adminUser.upsert({
     where: { username: "admin" },

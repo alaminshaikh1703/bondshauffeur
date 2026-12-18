@@ -324,10 +324,10 @@ export function BookingWidget() {
       time: pickupTime,
       service:
         mode === "hourly"
-          ? "Hourly & By-the-Hour Hire"
+          ? "Chauffeur at Your Disposal"
           : pickup.toLowerCase().includes("airport") || dropoff.toLowerCase().includes("airport")
-          ? "Airport Transfer (Flight Tracked)"
-          : "City-to-City Long Distance",
+          ? "Private Arrival & Departure"
+          : "Intercity & Private Journeys",
       specialInstruction: mode === "hourly" ? `Hourly charter duration: ${duration}` : "",
     }),
     [mode, pickup, dropoff, duration, formattedDateIso, pickupTime]
@@ -1001,7 +1001,7 @@ export function BookingWidget() {
                     <div className="w-4 h-4 border-2 border-[#1F4D3F]/30 border-t-[#1F4D3F] rounded-full animate-spin shrink-0" />
                   ) : (
                     <>
-                      <span className="whitespace-nowrap">Reserve Ride</span>
+                      <span className="whitespace-nowrap">Reserve a Chauffeur</span>
                       <ArrowRight className="w-4 h-4 shrink-0" />
                     </>
                   )}

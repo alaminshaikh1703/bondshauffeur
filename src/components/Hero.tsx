@@ -19,7 +19,7 @@ export function Hero({ config }: { config?: HeroMediaProps | null }) {
   const headline = config?.headline || "Every journey. Considered.";
   const subheadline =
     config?.subheadline ||
-    "Seamless airport transfers, hourly private standby, and handcrafted New Zealand escapes.";
+    "Private airport transfers, chauffeur at your disposal and bespoke journeys across Christchurch and New Zealand's South Island.";
   const overlayOpacity =
     typeof config?.overlayOpacity === "number" ? config.overlayOpacity / 100 : 0.4;
 

@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useLenis } from "lenis/react";
 import { RollingMenuButton } from "@/components/ui/RollingMenuButton";
 import { ESCAPE_SITE_URL } from "@/config/site";
+import type { FooterContent } from "@/lib/siteContent";
 
 const BookRideModal = dynamic(
   () => import("@/components/ui/BookRideModal").then((m) => m.BookRideModal),
@@ -17,7 +18,7 @@ const LuxuryMenuDrawer = dynamic(
   { ssr: false }
 );
 
-export function Navbar() {
+export function Navbar({ contact }: { contact?: FooterContent } = {}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookModalOpen, setBookModalOpen] = useState(false);
@@ -152,6 +153,27 @@ export function Navbar() {
                 Chauffeur Services
               </Link>
 
+              <Link
+                href="/#fleet"
+                tabIndex={isScrolled ? -1 : 0}
+                onClick={(e) => {
+                  if (typeof window !== "undefined" && window.location.pathname === "/") {
+                    const el = document.getElementById("fleet");
+                    if (el) {
+                      e.preventDefault();
+                      if (lenis) {
+                        lenis.scrollTo(el, { offset: -72, duration: 1.1 });
+                      } else {
+                        el.scrollIntoView({ behavior: "smooth" });
+                      }
+                    }
+                  }
+                }}
+                className="hidden lg:inline-flex items-center px-4 py-2 text-xs uppercase tracking-widest font-medium text-[#DDE8E7]/95 hover:text-white rounded-full hover:bg-[#DDE8E7]/10 transition-colors whitespace-nowrap"
+              >
+                Fleet
+              </Link>
+
               <a
                 href={ESCAPE_SITE_URL}
                 target="_blank"
@@ -190,6 +212,7 @@ export function Navbar() {
           isOpen={menuOpen}
           onClose={() => setMenuOpen(false)}
           onBookRide={handleBookNow}
+          contact={contact}
         />
       )}
 

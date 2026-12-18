@@ -9,10 +9,11 @@ const createUserSchema = z.object({
     .string()
     .trim()
     .min(3, "User ID must be at least 3 characters")
+    .max(64)
     .regex(/^[a-zA-Z0-9._-]+$/, "User ID can only contain letters, numbers, dots, underscores, or hyphens"),
-  email: z.string().trim().email("Valid email required"),
-  name: z.string().trim().min(2, "Name is required"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().trim().email("Valid email required").max(160),
+  name: z.string().trim().min(2, "Name is required").max(100),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
   role: z.enum(["ADMIN", "MODERATOR"]).default("MODERATOR"),
 });
 

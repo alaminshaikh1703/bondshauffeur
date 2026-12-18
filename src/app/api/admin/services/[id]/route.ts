@@ -3,23 +3,30 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiSession } from "@/lib/auth";
+import { isSafeAssetUrl } from "@/lib/urlValidation";
 
 const updateSchema = z.object({
-  title: z.string().trim().min(2).optional(),
-  shortTitle: z.string().trim().min(2).optional(),
+  title: z.string().trim().min(2).max(160).optional(),
+  shortTitle: z.string().trim().min(2).max(100).optional(),
   category: z.enum(["transfers", "concierge", "tours", "corporate"]).optional(),
-  categoryLabel: z.string().trim().min(2).optional(),
-  badge: z.string().trim().min(1).optional(),
-  iconName: z.string().trim().optional(),
-  imageUrl: z.string().trim().min(1).optional(),
-  subtitle: z.string().trim().min(2).optional(),
-  description: z.string().trim().min(5).optional(),
-  highlights: z.array(z.string().trim().min(1)).optional(),
-  vehicleTypes: z.string().trim().optional(),
-  popularRoutes: z.string().trim().nullable().optional(),
+  categoryLabel: z.string().trim().min(2).max(100).optional(),
+  badge: z.string().trim().min(1).max(60).optional(),
+  iconName: z.string().trim().max(60).optional(),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .refine(isSafeAssetUrl, "Image URL must be a relative path or http(s) URL")
+    .optional(),
+  subtitle: z.string().trim().min(2).max(400).optional(),
+  description: z.string().trim().min(5).max(2000).optional(),
+  highlights: z.array(z.string().trim().min(1).max(300)).max(10).optional(),
+  vehicleTypes: z.string().trim().max(200).optional(),
+  popularRoutes: z.string().trim().max(400).nullable().optional(),
   showOnHome: z.boolean().optional(),
   isActive: z.boolean().optional(),
-  sortOrder: z.coerce.number().int().optional(),
+  sortOrder: z.coerce.number().int().min(0).max(999).optional(),
 });
 
 export async function PATCH(

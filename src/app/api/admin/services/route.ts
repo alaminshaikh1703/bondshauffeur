@@ -3,23 +3,29 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiSession } from "@/lib/auth";
+import { isSafeAssetUrl } from "@/lib/urlValidation";
 
 const serviceSchema = z.object({
-  title: z.string().trim().min(2),
-  shortTitle: z.string().trim().min(2).optional(),
+  title: z.string().trim().min(2).max(160),
+  shortTitle: z.string().trim().min(2).max(100).optional(),
   category: z.enum(["transfers", "concierge", "tours", "corporate"]).default("transfers"),
-  categoryLabel: z.string().trim().min(2).default("Chauffeur Transfers"),
-  badge: z.string().trim().min(1).default("Signature"),
-  iconName: z.string().trim().default("Plane"),
-  imageUrl: z.string().trim().min(1),
-  subtitle: z.string().trim().min(2),
-  description: z.string().trim().min(5),
-  highlights: z.array(z.string().trim().min(1)).default([]),
-  vehicleTypes: z.string().trim().default("Mercedes-Benz S-Class, E-Class, V-Class"),
-  popularRoutes: z.string().trim().optional().nullable(),
+  categoryLabel: z.string().trim().min(2).max(100).default("Chauffeur Transfers"),
+  badge: z.string().trim().min(1).max(60).default("Signature"),
+  iconName: z.string().trim().max(60).default("Plane"),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .refine(isSafeAssetUrl, "Image URL must be a relative path or http(s) URL"),
+  subtitle: z.string().trim().min(2).max(400),
+  description: z.string().trim().min(5).max(2000),
+  highlights: z.array(z.string().trim().min(1).max(300)).max(10).default([]),
+  vehicleTypes: z.string().trim().max(200).default("Executive Sedan, Luxury SUV, Executive Van"),
+  popularRoutes: z.string().trim().max(400).optional().nullable(),
   showOnHome: z.boolean().default(false),
   isActive: z.boolean().default(true),
-  sortOrder: z.coerce.number().int().default(0),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
 });
 
 function slugify(value: string) {

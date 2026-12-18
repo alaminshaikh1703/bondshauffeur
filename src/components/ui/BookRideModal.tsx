@@ -150,16 +150,13 @@ export const COUNTRIES: CountryInfo[] = [
 const SERVICES = [
   "Select a Service",
   "Private Arrival & Departure",
-  "Executive & Corporate Mobility",
   "Chauffeur at Your Disposal",
   "Intercity & Private Journeys",
-  "Private Excursions & Bespoke Journeys",
-  "Private Lifestyle & Special Occasions",
-  "Moments by Bond — Bespoke Delivery",
-  "Bond Private Delivery",
-  "Airport Transfer (Flight Tracked)",
-  "Hourly & By-the-Hour Hire",
-  "City-to-City Long Distance",
+  "Private Concierge & Journey Planning",
+  "Executive & Corporate Mobility",
+  "Private Scenic Excursions",
+  "Occasions & Wellness Travel",
+  "Moments by Bond",
 ];
 
 const VEHICLES = [

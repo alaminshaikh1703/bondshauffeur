@@ -31,16 +31,16 @@ function getShortCapsules(title: string, category: string, highlights?: string[]
 
   const key = `${title} ${category}`.toLowerCase();
   if (key.includes("airport") || key.includes("arrival") || key.includes("departure")) {
-    return ["Airport", "Meet & Greet", "Private Jet"];
+    return ["Personal Meet & Greet", "Flight Monitoring ", " Luggage Assistance"];
   }
   if (key.includes("disposal") || key.includes("hourly") || key.includes("standby") || key.includes("bespoke")) {
     return ["Hourly", "Full-Day", "Events"];
   }
   if (key.includes("intercity") || key.includes("south island") || key.includes("city-to-city") || key.includes("excursion")) {
-    return ["Intercity", "Multi-Day", "Scenic"];
+    return ["Private Day Journeys", "Bespoke Itineraries", "Multi-Day Journeys"];
   }
   if (key.includes("corporate") || key.includes("executive") || key.includes("enterprise")) {
-    return ["Corporate", "Roadshows", "Delegations"];
+    return ["Executive Transfers", "Corporate Travel", "Delegation Services"];
   }
   if (key.includes("lifestyle") || key.includes("occasion") || key.includes("wedding")) {
     return ["Weddings", "Dining", "Private"];
@@ -55,7 +55,7 @@ const SERVICE_CARDS: ServiceCardData[] = [
     body: "Seamless meet-and-greet at Queenstown, Auckland, Christchurch, and private jet terminals, with live flight tracking and 60 minutes complimentary wait.",
     image: "https://images.pexels.com/photos/29299967/pexels-photo-29299967.jpeg?auto=compress&cs=tinysrgb&w=1080",
     href: "/services",
-    highlights: ["Airport", "Meet & Greet", "Private Jet"],
+    highlights: ["Personal Meet & Greet", "Flight Monitoring ", " Luggage Assistance"],
   },
   {
     category: "Hourly & Standby Hire",

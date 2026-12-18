@@ -3,14 +3,24 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE_NAME, signSessionToken, type AdminRole } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const loginSchema = z.object({
-  identifier: z.string().trim().min(1, "User ID or email is required"),
-  password: z.string().min(1, "Password is required"),
+  identifier: z.string().trim().min(1, "User ID or email is required").max(160),
+  password: z.string().min(1, "Password is required").max(128),
 });
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const ipLimit = checkRateLimit(`login:ip:${ip}`, 15, 15 * 60 * 1000);
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please wait a few minutes and try again." },
+        { status: 429, headers: { "Retry-After": String(ipLimit.retryAfterSeconds) } }
+      );
+    }
+
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
@@ -22,6 +32,14 @@ export async function POST(request: Request) {
 
     const { identifier, password } = parsed.data;
     const normalized = identifier.toLowerCase();
+
+    const acctLimit = checkRateLimit(`login:acct:${ip}:${normalized}`, 8, 15 * 60 * 1000);
+    if (!acctLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts for this account. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(acctLimit.retryAfterSeconds) } }
+      );
+    }
 
     const user = await prisma.adminUser.findFirst({
       where: {
@@ -67,7 +85,7 @@ export async function POST(request: Request) {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24, // 24 hours
     });
 
     return response;

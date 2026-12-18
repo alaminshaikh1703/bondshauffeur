@@ -63,21 +63,6 @@ export interface DestinationsContent {
   cards: DestinationCardContent[];
 }
 
-export interface DeliveryCardContent {
-  id: string;
-  title: string;
-  description: string;
-  tagline: string;
-  ctaLabel: string;
-  modalService: string;
-}
-
-export interface DeliveryContent {
-  eyebrow: string;
-  title: string;
-  items: DeliveryCardContent[];
-}
-
 export interface FooterContent {
   bgImage: string;
   eyebrow: string;
@@ -95,12 +80,25 @@ export interface FooterContent {
   linkedinUrl: string;
 }
 
+export interface PartnerItemContent {
+  id: string;
+  name: string;
+  logoUrl?: string;
+  websiteUrl?: string;
+}
+
+export interface PartnersContent {
+  eyebrow: string;
+  title: string;
+  items: PartnerItemContent[];
+}
+
 export interface SiteContentMap {
   approach: ApproachContent;
   fleet: FleetContent;
   destinations: DestinationsContent;
-  delivery: DeliveryContent;
   footer: FooterContent;
+  partners: PartnersContent;
 }
 
 export type SiteSectionKey = keyof SiteContentMap;
@@ -269,30 +267,6 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
     mapBgImage: "/mapbg5.jpeg",
     cards: expeditionsData,
   },
-  delivery: {
-    eyebrow: "Thoughtful Details",
-    title: "Beyond the Journey.",
-    items: [
-      {
-        id: "moments-by-bond",
-        title: "Moments by Bond",
-        description:
-          "Flowers, anniversary surprises, birthday gifts, hotel welcome arrangements, and personalised hand-deliveries arranged with quiet care.",
-        tagline: "A personal gesture, beautifully delivered.",
-        ctaLabel: "Curate a Special Delivery",
-        modalService: "Moments by Bond — Bespoke Delivery",
-      },
-      {
-        id: "bond-private-delivery",
-        title: "Bond Private Delivery",
-        description:
-          "Personal collection and white-glove door-to-door delivery for confidential documents, luggage, boutique purchases, and high-value items.",
-        tagline: "Collected personally. Delivered with total discretion.",
-        ctaLabel: "Arrange Private Delivery",
-        modalService: "Bond Private Delivery",
-      },
-    ],
-  },
   footer: {
     bgImage: "/travel8.jpg",
     eyebrow: "PRIVATE RESERVATIONS",
@@ -309,6 +283,30 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
     instagramUrl: "https://www.instagram.com/",
     twitterUrl: "https://twitter.com/",
     linkedinUrl: "https://www.linkedin.com/",
+  },
+  partners: {
+    eyebrow: "Trusted Collaborations",
+    title: "Our Partners",
+    items: [
+      {
+        id: "partner-1",
+        name: "Luxury Lodges of New Zealand",
+        logoUrl: "",
+        websiteUrl: "",
+      },
+      {
+        id: "partner-2",
+        name: "Christchurch Private Aviation",
+        logoUrl: "",
+        websiteUrl: "",
+      },
+      {
+        id: "partner-3",
+        name: "South Island Fine Dining",
+        logoUrl: "",
+        websiteUrl: "",
+      },
+    ],
   },
 };
 
@@ -340,8 +338,8 @@ export async function getAllSiteContent(): Promise<SiteContentMap> {
       approach: DEFAULT_SITE_CONTENT.approach,
       fleet: DEFAULT_SITE_CONTENT.fleet,
       destinations: DEFAULT_SITE_CONTENT.destinations,
-      delivery: DEFAULT_SITE_CONTENT.delivery,
       footer: DEFAULT_SITE_CONTENT.footer,
+      partners: DEFAULT_SITE_CONTENT.partners,
     };
 
     for (const row of rows || []) {

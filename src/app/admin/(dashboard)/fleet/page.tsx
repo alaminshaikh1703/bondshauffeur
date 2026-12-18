@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Upload, Check, Loader2, CarFront } from "lucide-react";
+import { Upload, Check, Loader2, CarFront, Plus, Trash2, ImageOff } from "lucide-react";
 import type { FleetContent, FleetVehicleContent } from "@/lib/siteContent";
 
 export default function AdminFleetPage() {
@@ -59,9 +59,59 @@ export default function AdminFleetPage() {
     });
   };
 
+  const addVehicleSlide = (catIdx: number) => {
+    setFleet((prev) => {
+      if (!prev) return prev;
+      const categories = prev.categories.map((c, ci) => {
+        if (ci !== catIdx || c.vehicles.length >= 6) return c;
+        const template = c.vehicles[0];
+        const newSlide: FleetVehicleContent = {
+          id: `${c.id}-${Date.now()}`,
+          name: template?.name || c.label,
+          description: template?.description || "",
+          guests: template?.guests || 3,
+          luggage: template?.luggage || 3,
+          passengersLabel: template?.passengersLabel,
+          luggageLabel: template?.luggageLabel,
+          isEco: false,
+          image: "",
+          modalValue: template?.modalValue || "Executive Sedan",
+          features: template?.features || [],
+        };
+        return { ...c, vehicles: [...c.vehicles, newSlide] };
+      });
+      return { ...prev, categories };
+    });
+    setMessage("New car slide added. Upload a car image and click Save Fleet Changes to publish.");
+  };
+
+  const deleteVehicleSlide = (catIdx: number, vehIdx: number) => {
+    setFleet((prev) => {
+      if (!prev) return prev;
+      const categories = prev.categories.map((c, ci) => {
+        if (ci !== catIdx || c.vehicles.length <= 1) return c;
+        return {
+          ...c,
+          vehicles: c.vehicles.filter((_, vi) => vi !== vehIdx),
+        };
+      });
+      return { ...prev, categories };
+    });
+    setMessage("Car slide removed. Click Save Fleet Changes to publish.");
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fleet) return;
+
+    const missingImage = fleet.categories.some((cat) =>
+      cat.vehicles.some((v) => !v.image || !v.image.trim())
+    );
+    if (missingImage) {
+      setMessage("Please upload or enter an image for every car slide (or delete empty slides) before saving.");
+      return;
+    }
+
     setSaving(true);
     setMessage(null);
     try {
@@ -197,22 +247,34 @@ export default function AdminFleetPage() {
         </div>
       </div>
 
-      {/* Category Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
-        {fleet.categories.map((cat, idx) => (
-          <button
-            key={cat.id}
-            type="button"
-            onClick={() => setActiveCatIdx(idx)}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-              activeCatIdx === idx
-                ? "bg-[#1F4D3F] text-white"
-                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-            }`}
-          >
-            {cat.label}
-          </button>
-        ))}
+      {/* Category Tabs + Add Car Slide */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {fleet.categories.map((cat, idx) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setActiveCatIdx(idx)}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                activeCatIdx === idx
+                  ? "bg-[#1F4D3F] text-white"
+                  : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              {cat.label} ({cat.vehicles.length})
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => addVehicleSlide(activeCatIdx)}
+          disabled={activeCategory.vehicles.length >= 6}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[#E4EEEC] border border-[#1F4D3F]/25 text-[#1F4D3F] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>Add Car Image / Slide</span>
+        </button>
       </div>
 
       {/* Vehicles in Active Category */}
@@ -222,64 +284,98 @@ export default function AdminFleetPage() {
             key={veh.id}
             className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3 gap-2">
               <div className="flex items-center gap-2">
                 <CarFront className="w-4 h-4 text-[#1F4D3F]" />
                 <span className="text-sm font-semibold text-gray-900">
                   Slide {vehIdx + 1}: {veh.name}
                 </span>
               </div>
-              <label className="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={Boolean(veh.isEco)}
-                  onChange={(e) =>
-                    updateVehicle(activeCatIdx, vehIdx, { isEco: e.target.checked })
-                  }
-                />
-                <span>Eco Badge</span>
-              </label>
+              <div className="flex items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(veh.isEco)}
+                    onChange={(e) =>
+                      updateVehicle(activeCatIdx, vehIdx, { isEco: e.target.checked })
+                    }
+                  />
+                  <span>Eco Badge</span>
+                </label>
+                {activeCategory.vehicles.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => deleteVehicleSlide(activeCatIdx, vehIdx)}
+                    title="Delete this car slide"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 border border-red-200/70 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Slide</span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Image Preview & Upload */}
+            {/* Image Preview, Upload & Delete */}
             <div className="flex flex-col sm:flex-row items-center gap-4 p-3 rounded-xl bg-[#141C1A] border border-gray-200">
-              <div className="w-44 h-24 flex items-center justify-center shrink-0">
-                <img
-                  src={veh.image}
-                  alt={veh.name}
-                  className="max-w-full max-h-full object-contain"
-                />
+              <div className="w-44 h-24 flex items-center justify-center shrink-0 rounded-lg bg-white/[0.04] border border-white/10">
+                {veh.image ? (
+                  <img
+                    src={veh.image}
+                    alt={veh.name}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-1 text-white/45 text-[11px]">
+                    <ImageOff className="w-5 h-5" />
+                    <span>No image</span>
+                  </div>
+                )}
               </div>
               <div className="flex-1 w-full space-y-2">
                 <input
                   type="text"
                   value={veh.image}
+                  placeholder="/images/... or upload below"
                   onChange={(e) =>
                     updateVehicle(activeCatIdx, vehIdx, { image: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs font-mono text-white"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs font-mono text-white placeholder-white/40"
                 />
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#DDE8E7] hover:bg-white text-[#141C1A] text-xs font-semibold cursor-pointer transition-colors">
-                  {uploadingKey === veh.id ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="w-3.5 h-3.5" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#DDE8E7] hover:bg-white text-[#141C1A] text-xs font-semibold cursor-pointer transition-colors">
+                    {uploadingKey === veh.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    <span>{veh.image ? "Replace Image" : "Upload Car Image"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          uploadImage(f, veh.id, (url) =>
+                            updateVehicle(activeCatIdx, vehIdx, { image: url })
+                          );
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {veh.image && (
+                    <button
+                      type="button"
+                      onClick={() => updateVehicle(activeCatIdx, vehIdx, { image: "" })}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-400/35 text-red-200 text-xs font-medium cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Remove Image</span>
+                    </button>
                   )}
-                  <span>Upload Car Image (PNG/WebP)</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) {
-                        uploadImage(f, veh.id, (url) =>
-                          updateVehicle(activeCatIdx, vehIdx, { image: url })
-                        );
-                      }
-                    }}
-                  />
-                </label>
+                </div>
               </div>
             </div>
 

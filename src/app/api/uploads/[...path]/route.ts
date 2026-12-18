@@ -30,7 +30,7 @@ export async function GET(
   const uploadsRoot = path.resolve(process.cwd(), process.env.UPLOADS_DIR || "./data/uploads");
   const filePath = path.resolve(uploadsRoot, ...segments);
 
-  if (!filePath.startsWith(uploadsRoot) || !fs.existsSync(filePath)) {
+  if (!filePath.startsWith(uploadsRoot + path.sep) || !fs.existsSync(filePath)) {
     return NextResponse.json({ error: "File not found" }, { status: 404 });
   }
 
@@ -64,6 +64,7 @@ export async function GET(
           "Accept-Ranges": "bytes",
           "Content-Length": String(chunkSize),
           "Content-Type": contentType,
+          "X-Content-Type-Options": "nosniff",
           "Cache-Control": "public, max-age=31536000, immutable",
         },
       });
@@ -77,6 +78,7 @@ export async function GET(
       "Content-Type": contentType,
       "Content-Length": String(stat.size),
       "Accept-Ranges": "bytes",
+      "X-Content-Type-Options": "nosniff",
       "Cache-Control": "public, max-age=31536000, immutable",
     },
   });

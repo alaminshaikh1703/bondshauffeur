@@ -2,6 +2,7 @@ import nextDynamic from "next/dynamic";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { ServicesSection } from "@/components/sections/ServicesSection";
+import { PartnersSection } from "@/components/sections/PartnersSection";
 import { StandardsSection } from "@/components/sections/StandardsSection";
 import { ScrollEffects } from "@/components/ScrollEffects";
 import { prisma } from "@/lib/prisma";
@@ -48,10 +49,11 @@ export default async function Home() {
   return (
     <main className="min-h-screen flex flex-col bg-[#141C1A] w-full max-w-full overflow-x-clip">
       <ScrollEffects />
-      <Navbar />
+      <Navbar contact={siteContent.footer} />
       <Hero config={heroConfig} />
       <StandardsSection content={siteContent.approach} />
       <ServicesSection services={mappedServices.length > 0 ? mappedServices : undefined} />
+      <PartnersSection content={siteContent.partners} />
       <FleetSection content={siteContent.fleet} />
       <MapExpeditions content={siteContent.destinations} />
       <Footer content={siteContent.footer} />

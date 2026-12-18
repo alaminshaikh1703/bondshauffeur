@@ -5,10 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { requireApiSession } from "@/lib/auth";
 
 const updateUserSchema = z.object({
-  name: z.string().trim().min(2).optional(),
+  name: z.string().trim().min(2).max(100).optional(),
   role: z.enum(["ADMIN", "MODERATOR"]).optional(),
   isActive: z.boolean().optional(),
-  password: z.string().min(6).optional(),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128).optional(),
 });
 
 export async function PATCH(
@@ -27,6 +27,9 @@ export async function PATCH(
 
   if (id === session.sub && parsed.data.isActive === false) {
     return NextResponse.json({ error: "You cannot deactivate your own account" }, { status: 400 });
+  }
+  if (id === session.sub && parsed.data.role && parsed.data.role !== "ADMIN") {
+    return NextResponse.json({ error: "You cannot demote your own admin role" }, { status: 400 });
   }
 
   const data: Record<string, unknown> = {};

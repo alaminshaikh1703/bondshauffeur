@@ -273,6 +273,7 @@ export default function MapExpeditions({ className = "", content = null }) {
               return (
                 <motion.div
                   key={card.id}
+                  id={`destination-${card.id}`}
                   ref={(el) => {
                     if (el) cardElementRefs.current[card.id] = el;
                   }}
@@ -298,7 +299,7 @@ export default function MapExpeditions({ className = "", content = null }) {
                   whileTap={{ scale: 0.97 }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                   style={{ transformStyle: 'preserve-3d' }}
-                  className={`aspect-[4/3] rounded-none overflow-hidden relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] ${
+                  className={`scroll-mt-28 aspect-[4/3] rounded-none overflow-hidden relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] ${
                     isActive
                       ? 'ring-2 ring-[#1F4D3F] z-30'
                       : 'z-10'

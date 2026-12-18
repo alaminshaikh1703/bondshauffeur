@@ -281,44 +281,31 @@ export function Footer({ content }: { content?: FooterContent }) {
             {/* Middle: Services & Fleet + Top Destinations + Concierge Hotline */}
             <div className="space-y-5 pt-6 lg:pt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-lg">
-                {/* SERVICES & FLEET */}
+                {/* SERVICES */}
                 <div className="space-y-2.5">
                   <h4 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white pb-1.5 border-b border-white/35">
-                    SERVICES &amp; FLEET
+                    SERVICES
                   </h4>
                   <ul className="space-y-1.5">
-                    <li>
-                      <Link
-                        href="/services"
-                        className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
-                      >
-                        Chauffeur Service
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/services"
-                        className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
-                      >
-                        Airport Transfers
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/services"
-                        className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
-                      >
-                        City-to-City Long Distance
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/services"
-                        className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
-                      >
-                        Hourly As-Directed Charter
-                      </Link>
-                    </li>
+                    {[
+                      { label: "Arrival & Departure", href: "/services#private-arrival-departure" },
+                      { label: "Chauffeur at Disposal", href: "/services#chauffeur-at-your-disposal" },
+                      { label: "Intercity Journeys", href: "/services#intercity-private-journeys" },
+                      { label: "Private Concierge", href: "/services#private-concierge-journey-planning" },
+                      { label: "Executive & Corporate", href: "/services#executive-corporate-mobility" },
+                      { label: "Scenic Excursions", href: "/services#private-scenic-excursions" },
+                      { label: "Occasions & Wellness", href: "/services#occasions-wellness-travel" },
+                      { label: "Moments by Bond", href: "/services#moments-by-bond" },
+                    ].map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          className="text-xs sm:text-[13px] text-white/95 hover:text-[#DDE8E7] transition-colors"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 </div>
 
@@ -328,32 +315,27 @@ export function Footer({ content }: { content?: FooterContent }) {
                     TOP DESTINATIONS
                   </h4>
                   <ul className="space-y-1.5">
-                    <li>
-                      <a
-                        href={getEscapeDestinationUrl("christchurch")}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
-                      >
-                        Christchurch &amp; Canterbury
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        href={getEscapeDestinationUrl("queenstown")}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
-                      >
-                        Queenstown &amp; Southern Alps
-                      </a>
-                    </li>
-                    <li>
+                    {[
+                      { label: "Christchurch", href: "/#destination-christchurch" },
+                      { label: "Akaroa", href: "/#destination-akaroa" },
+                      { label: "Hanmer Springs", href: "/#destination-hanmer-springs" },
+                      { label: "Kaikōura", href: "/#destination-kaikoura" },
+                    ].map((dest) => (
+                      <li key={dest.href}>
+                        <Link
+                          href={dest.href}
+                          className="text-xs sm:text-[13px] text-white/95 hover:text-[#DDE8E7] transition-colors"
+                        >
+                          {dest.label}
+                        </Link>
+                      </li>
+                    ))}
+                    <li className="pt-1">
                       <a
                         href={ESCAPE_SITE_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs sm:text-[13px] text-white/95 hover:text-white transition-colors"
+                        className="text-xs sm:text-[13px] text-[#DDE8E7] hover:text-white transition-colors"
                       >
                         Bond Escape — All Destinations ↗
                       </a>

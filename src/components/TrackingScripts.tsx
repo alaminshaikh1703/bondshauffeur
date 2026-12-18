@@ -15,10 +15,16 @@ export interface TrackingConfig {
 export function TrackingScripts({ config }: { config: TrackingConfig | null }) {
   if (!config) return null;
 
-  const gtmId = config.gtmEnabled && config.gtmId ? config.gtmId.trim() : null;
-  const ga4Id = config.ga4Enabled && config.ga4Id ? config.ga4Id.trim() : null;
-  const pixelId = config.metaPixelEnabled && config.metaPixelId ? config.metaPixelId.trim() : null;
-  const clarityId = config.clarityEnabled && config.clarityId ? config.clarityId.trim() : null;
+  // Defense-in-depth: re-validate tracking IDs on render before script interpolation
+  const rawGtm = config.gtmEnabled && config.gtmId ? config.gtmId.trim() : "";
+  const rawGa4 = config.ga4Enabled && config.ga4Id ? config.ga4Id.trim() : "";
+  const rawPixel = config.metaPixelEnabled && config.metaPixelId ? config.metaPixelId.trim() : "";
+  const rawClarity = config.clarityEnabled && config.clarityId ? config.clarityId.trim() : "";
+
+  const gtmId = /^GTM-[A-Z0-9]+$/i.test(rawGtm) ? rawGtm : null;
+  const ga4Id = /^G-[A-Z0-9]+$/i.test(rawGa4) ? rawGa4 : null;
+  const pixelId = /^\d{5,25}$/.test(rawPixel) ? rawPixel : null;
+  const clarityId = /^[a-zA-Z0-9]{4,32}$/.test(rawClarity) ? rawClarity : null;
 
   return (
     <>

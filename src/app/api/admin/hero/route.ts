@@ -3,14 +3,26 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiSession } from "@/lib/auth";
+import { isSafeAssetUrl } from "@/lib/urlValidation";
 
 const heroSchema = z.object({
   pageKey: z.enum(["home", "services"]),
   mediaType: z.enum(["image", "video"]),
-  mediaUrl: z.string().trim().min(1, "Media URL is required"),
-  posterUrl: z.string().trim().optional().nullable(),
-  headline: z.string().trim().min(2, "Headline is required"),
-  subheadline: z.string().trim().min(2, "Subheadline is required"),
+  mediaUrl: z
+    .string()
+    .trim()
+    .min(1, "Media URL is required")
+    .max(500)
+    .refine(isSafeAssetUrl, "Media URL must be a relative path or http(s) URL"),
+  posterUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => !v || isSafeAssetUrl(v), "Poster URL must be a relative path or http(s) URL")
+    .optional()
+    .nullable(),
+  headline: z.string().trim().min(2, "Headline is required").max(200),
+  subheadline: z.string().trim().min(2, "Subheadline is required").max(500),
   overlayOpacity: z.coerce.number().int().min(0).max(85).default(40),
 });
 

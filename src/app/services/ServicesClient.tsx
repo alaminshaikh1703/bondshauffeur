@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, useSpring } from "framer-motion";
 import {
   ArrowRight,
   X,
@@ -12,7 +12,7 @@ import {
 import { useLenis } from "lenis/react";
 import { Navbar } from "@/components/Navbar";
 import { ServiceSticker } from "@/components/ui/ServiceSticker";
-import type { DeliveryContent, FooterContent } from "@/lib/siteContent";
+import type { FooterContent } from "@/lib/siteContent";
 
 const Footer = dynamic(() => import("@/components/layout/Footer"));
 const BookRideModal = dynamic(
@@ -27,15 +27,6 @@ interface CoreService {
   description: string;
   image: string;
   items: string[];
-}
-
-interface SimpleDeliveryService {
-  id: string;
-  title: string;
-  description: string;
-  tagline: string;
-  ctaLabel: string;
-  modalService: string;
 }
 
 interface ServicesHeroConfig {
@@ -144,50 +135,82 @@ const CORE_SERVICES: CoreService[] = [
   },
 ];
 
-const DELIVERY_SERVICES: SimpleDeliveryService[] = [
-  {
-    id: "moments-by-bond",
-    title: "Moments by Bond",
-    description:
-      "Flowers, anniversary surprises, birthday gifts, hotel welcome arrangements, and personalised hand-deliveries arranged with quiet care.",
-    tagline: "A personal gesture, beautifully delivered.",
-    ctaLabel: "Curate a Special Delivery",
-    modalService: "Moments by Bond — Bespoke Delivery",
-  },
-  {
-    id: "bond-private-delivery",
-    title: "Bond Private Delivery",
-    description:
-      "Personal collection and white-glove door-to-door delivery for confidential documents, luggage, boutique purchases, and high-value items.",
-    tagline: "Collected personally. Delivered with total discretion.",
-    ctaLabel: "Arrange Private Delivery",
-    modalService: "Bond Private Delivery",
-  },
-];
-
 export default function ServicesClient({
   heroConfig: _heroConfig,
   services,
-  deliveryContent,
   footerContent,
 }: {
   heroConfig?: ServicesHeroConfig | null;
   services?: CoreService[];
-  deliveryContent?: DeliveryContent;
   footerContent?: FooterContent;
 }) {
   void _heroConfig;
-  const serviceList = services && services.length > 0 ? services : CORE_SERVICES;
-  const deliveryEyebrow = deliveryContent?.eyebrow || "Thoughtful Details";
-  const deliveryTitle = deliveryContent?.title || "Beyond the Journey.";
-  const deliveryItems =
-    deliveryContent?.items && deliveryContent.items.length > 0
-      ? deliveryContent.items
-      : DELIVERY_SERVICES;
+  const rawServices = services && services.length > 0 ? services : CORE_SERVICES;
+  const isMomentsItem = (s: CoreService) =>
+    s.id === "moments-by-bond" || s.title.toLowerCase().includes("moments by bond");
+  const serviceList = rawServices.filter((s) => !isMomentsItem(s));
+  const momentsService = rawServices.find(isMomentsItem);
+
+  const deliveryEyebrow = "Thoughtful Details";
+  const deliveryTitle = "Beyond the Journey.";
+  const momentsTitle = momentsService?.title || "Moments by Bond";
+  const momentsLead =
+    momentsService?.lead || "Thoughtful gestures, beautifully arranged.";
+  const momentsDescription =
+    momentsService?.description ||
+    "When you can't be there, we deliver the gesture for you, with thought and a personal touch.";
+  const momentsDetails =
+    (momentsService?.items && momentsService.items.length > 0
+      ? momentsService.items.join(" ")
+      : "Flowers, gifts, birthday and anniversary surprises, and welcome arrangements.");
+  const MOMENTS_IMAGES = [
+    {
+      src: "/pic%20123/Moments%20by%20bond%20(1).jpg%20(1).jpeg",
+      alt: "Moments by Bond — Curated floral and gift arrangement",
+      caption: "01 · FLORAL & WELCOME",
+    },
+    {
+      src: "/pic%20123/Moments%20by%20bond%20(2).jpg%20(1).jpeg",
+      alt: "Moments by Bond — Personalised luxury gifting",
+      caption: "02 · BESPOKE GESTURES",
+    },
+    {
+      src: "/pic%20123/Moments%20by%20bond%20(3).jpg%20(1).jpeg",
+      alt: "Moments by Bond — White-glove personal delivery",
+      caption: "03 · DELIVERED WITH CARE",
+    },
+  ];
   const [bookModalOpen, setBookModalOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState<string | undefined>(undefined);
   const [askDrawerOpen, setAskDrawerOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+
+  // Scroll-scrubbed entrance for Moments by Bond 3-image gallery (from far left, far right, and bottom)
+  const momentsSectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: momentsScroll } = useScroll({
+    target: momentsSectionRef,
+    offset: ["start end", "center center"],
+  });
+  const smoothMoments = useSpring(momentsScroll, {
+    stiffness: 85,
+    damping: 26,
+    mass: 0.45,
+  });
+  const leftCardX = useTransform(smoothMoments, [0, 1], [-320, 0]);
+  const rightCardX = useTransform(smoothMoments, [0, 1], [320, 0]);
+  const sideCardOpacity = useTransform(smoothMoments, [0, 0.35, 1], [0, 0.75, 1]);
+
+  const { scrollYProgress: bottomCardScroll } = useScroll({
+    target: momentsSectionRef,
+    offset: ["start 85%", "end 88%"],
+  });
+  const smoothBottom = useSpring(bottomCardScroll, {
+    stiffness: 85,
+    damping: 26,
+    mass: 0.45,
+  });
+  const bottomCardY = useTransform(smoothBottom, [0, 1], [240, 0]);
+  const bottomCardOpacity = useTransform(smoothBottom, [0, 0.35, 1], [0, 0.8, 1]);
 
   const easeEditorial = [0.22, 1, 0.36, 1] as const;
 
@@ -198,7 +221,7 @@ export default function ServicesClient({
 
   return (
     <main className="min-h-screen flex flex-col bg-[#E4EEEC] text-[#16211E] w-full max-w-full overflow-x-clip">
-      <Navbar />
+      <Navbar contact={footerContent} />
 
       {/* Solid Dark Forest Header Backdrop for Fixed Navbar */}
       <div className="w-full h-20 sm:h-24 bg-[#141C1A] shrink-0" aria-hidden="true" />
@@ -210,16 +233,16 @@ export default function ServicesClient({
       >
         <div className="max-w-7xl mx-auto">
           {/* Masked Line-by-Line Editorial Page Header */}
-          <div className="text-center mx-auto max-w-3xl mb-14 sm:mb-18 lg:mb-20">
+          <div className="text-center mx-auto max-w-3xl mb-7 sm:mb-9">
             <motion.span
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: easeEditorial }}
-              className="block text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F4D3F] mb-4"
+              className="block text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F4D3F] mb-3.5"
             >
               Our Services
             </motion.span>
-            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[58px] font-medium text-[#1F4D3F] tracking-[-0.015em] leading-[1.08]">
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] font-medium text-[#1F4D3F] tracking-[-0.015em] leading-[1.08]">
               <span className="block overflow-hidden pb-1">
                 <motion.span
                   initial={prefersReducedMotion ? { y: 0 } : { y: "105%" }}
@@ -243,98 +266,42 @@ export default function ServicesClient({
             </h1>
           </div>
 
-          {/* Modern Editorial Narrative — A More Considered Way to Travel */}
-          <div className="mb-18 sm:mb-24 lg:mb-28">
+          {/* Clean Editorial Statement — Aligned Full-Width with Services Grid */}
+          <div className="w-full mb-10 sm:mb-14">
             <motion.div
               initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.9, delay: prefersReducedMotion ? 0 : 0.2, ease: easeEditorial }}
-              className="h-px w-full bg-[#1F4D3F]/20 origin-left"
+              transition={{ duration: prefersReducedMotion ? 0 : 0.9, delay: prefersReducedMotion ? 0 : 0.18, ease: easeEditorial }}
+              className="h-px w-full bg-[#1F4D3F]/18 origin-left"
               aria-hidden="true"
             />
 
-            {/* Top Statement Band: Eyebrow Left + Display Pull-Lead Right */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 pt-9 sm:pt-12 pb-9 sm:pb-12 items-baseline">
-              <motion.div
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.68, delay: prefersReducedMotion ? 0 : 0.24, ease: easeEditorial }}
-                className="lg:col-span-4"
-              >
-                <h2 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-[#1F4D3F]">
-                  A More Considered Way to Travel
-                </h2>
-              </motion.div>
-
-              <motion.div
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.76, delay: prefersReducedMotion ? 0 : 0.3, ease: easeEditorial }}
-                className="lg:col-span-8"
-              >
-                <p className="font-editorial text-2xl sm:text-[30px] lg:text-[36px] font-medium leading-[1.22] tracking-[-0.01em] text-[#1F4D3F] max-w-3xl">
-                  At Bond, we believe a well-arranged journey should feel effortless.
-                </p>
-              </motion.div>
-            </div>
-
-            {/* 2x2 Architectural Story Grid — Clean, Airy, Scannable */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-16 gap-y-8 lg:gap-y-10">
-              {[
-                {
-                  num: "01",
-                  text: "From the moment you are collected to the moment you arrive, every detail deserves attention. The timing, the route, the comfort, the welcome and the thoughtful touches that make travelling feel personal.",
-                },
-                {
-                  num: "02",
-                  text: "Based in Christchurch, known as the Garden City, Bond is a private mobility and concierge house bringing together personal chauffeur services, considered travel arrangements and bespoke journeys across New Zealand's South Island.",
-                },
-                {
-                  num: "03",
-                  text: "Bond is built around a simple belief: private travel should feel personal, considered and effortless. We believe exceptional service is found in the details that others might overlook — the way a journey is planned, the care taken with each collection and the understanding of what matters to you.",
-                },
-                {
-                  num: "04",
-                  text: "Whether travelling for business, arriving for a special occasion or discovering somewhere extraordinary, our approach remains the same: thoughtful planning, discreet service and care in every detail.",
-                },
-              ].map((chapter, idx) => (
-                <motion.div
-                  key={chapter.num}
-                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0 : 0.68,
-                    delay: prefersReducedMotion ? 0 : 0.1 + idx * 0.08,
-                    ease: easeEditorial,
-                  }}
-                  className="group relative pt-5 border-t border-[#1F4D3F]/15 hover:border-[#1F4D3F]/45 transition-colors duration-300"
-                >
-                  <span className="block text-[10px] font-semibold tracking-[0.22em] text-[#1F4D3F]/65 mb-2.5 tabular-nums">
-                    {chapter.num}
-                  </span>
-                  <p className="text-[14.5px] sm:text-[15.5px] font-normal leading-[1.78] tracking-[0.004em] text-[#1E2E29]">
-                    {chapter.text}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Editorial Closing Signature Bar */}
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.7, delay: prefersReducedMotion ? 0 : 0.18, ease: easeEditorial }}
-              className="mt-10 sm:mt-12 pt-6 pb-2 border-t border-b border-[#1F4D3F]/18 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.75, delay: prefersReducedMotion ? 0 : 0.22, ease: easeEditorial }}
+              className="w-full text-left py-6 sm:py-8"
             >
-              <p className="font-editorial text-lg sm:text-[21px] font-medium text-[#1F4D3F] tracking-[-0.005em]">
-                Bond Chauffeur. Every journey. Considered.
+              <p className="font-editorial text-xl sm:text-2xl lg:text-[26px] font-medium text-[#1F4D3F] tracking-[-0.005em] leading-[1.3] mb-3.5">
+                Every journey carries something that matters.
               </p>
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#1F4D3F]/75">
-                Christchurch · South Island · New Zealand
-              </span>
+
+              <p className="text-[15px] sm:text-[16px] font-normal leading-[1.8] tracking-[0.004em] text-[#1E2E29]">
+                A traveller coming home. A guest seeing the South Island for the first time. A couple on the morning they have planned for months. The road may be the same, but the journey never is. Bond is built around that difference. We plan with care, welcome you personally and serve with discretion. Whether it is a chauffeur for the day, a journey through the mountains or a gift delivered when you cannot be there, the intention is the same: to look after what matters to you.
+              </p>
+
+              <p className="mt-4 font-editorial text-lg sm:text-[20px] font-medium text-[#1F4D3F] tracking-[0.005em]">
+                Every journey. Considered.
+              </p>
             </motion.div>
+
+            <motion.div
+              initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.9, delay: prefersReducedMotion ? 0 : 0.26, ease: easeEditorial }}
+              className="h-px w-full bg-[#1F4D3F]/18 origin-left"
+              aria-hidden="true"
+            />
           </div>
 
           <div className="space-y-16 sm:space-y-24 lg:space-y-28">
@@ -344,7 +311,8 @@ export default function ServicesClient({
               return (
                 <article
                   key={service.id}
-                  className="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 sm:gap-10 lg:gap-16 xl:gap-20 group"
+                  id={service.id}
+                  className="scroll-mt-28 grid grid-cols-1 lg:grid-cols-2 items-center gap-8 sm:gap-10 lg:gap-16 xl:gap-20 group"
                 >
                   {/* Text Column: second on mobile, alternating on desktop */}
                   <motion.div
@@ -442,67 +410,189 @@ export default function ServicesClient({
         </div>
       </section>
 
-      {/* 3. Thoughtful Details — Moments by Bond & Bond Private Delivery (Minimal & Sharp) */}
+      {/* 3. Beyond the Journey — Dedicated Moments by Bond Showcase (Center Copy + Left, Right & Bottom Sharp Gallery Cards) */}
       <section
-        aria-label="Bespoke delivery services"
-        className="w-full py-18 lg:py-24 px-6 sm:px-10 lg:px-12 bg-[#F6F9F8] text-[#16211E] border-b border-[#1F4D3F]/10"
+        ref={momentsSectionRef}
+        id="moments-by-bond"
+        aria-label="Beyond the Journey — Moments by Bond"
+        className="w-full py-20 sm:py-24 lg:py-28 px-6 sm:px-10 lg:px-12 bg-[#F6F9F8] text-[#16211E] border-b border-[#1F4D3F]/10 overflow-x-clip"
       >
         <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: easeEditorial }}
-            className="max-w-xl mb-14 lg:mb-16"
-          >
-            <span className="block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-[#1F4D3F] mb-3.5">
-              {deliveryEyebrow}
-            </span>
-            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-[#1F4D3F] tracking-tight leading-[1.12]">
-              {deliveryTitle}
-            </h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
-            {deliveryItems.map((item, idx) => (
-              <motion.div
-                key={item.id}
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.72,
-                  delay: prefersReducedMotion ? 0 : idx * 0.12,
-                  ease: easeEditorial,
-                }}
-                className="border-t border-[#1F4D3F] pt-7 flex flex-col items-start justify-between"
-              >
-                <div>
-                  <h3 className="text-2xl sm:text-[26px] font-editorial font-normal text-[#1F4D3F] tracking-tight mb-3">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm sm:text-[15px] text-[#1E2E29] font-normal leading-relaxed mb-3">
-                    {item.description}
-                  </p>
-                  <p className="text-xs sm:text-sm italic text-[#2C3D38] mb-7">
-                    {item.tagline}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleOpenBooking(item.modalService)}
-                  className="inline-flex items-center gap-2 border-b border-[#1F4D3F]/40 hover:border-[#1F4D3F] pb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1F4D3F] transition-colors cursor-pointer group"
-                >
-                  <span>{item.ctaLabel}</span>
-                  <ArrowRight
-                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
+          {/* Top Triptych Row: Left Image — Centered Editorial Copy — Right Image */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+            {/* LEFT IMAGE CARD (glides smoothly from far left edge on scroll) */}
+            <motion.figure
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: leftCardX, opacity: sideCardOpacity }
+              }
+              className="order-2 lg:order-1 lg:col-span-3 hidden lg:block group will-change-transform"
+            >
+              <div className="relative p-2.5 bg-white border border-[#1F4D3F]/20 shadow-[0_24px_60px_-20px_rgba(20,28,26,0.22)] rounded-none">
+                <span className="pointer-events-none absolute -top-px -left-px w-3.5 h-3.5 border-t-2 border-l-2 border-[#1F4D3F]" aria-hidden="true" />
+                <span className="pointer-events-none absolute -bottom-px -right-px w-3.5 h-3.5 border-b-2 border-r-2 border-[#1F4D3F]" aria-hidden="true" />
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-none bg-[#E4EEEC]">
+                  <img
+                    src={MOMENTS_IMAGES[0].src}
+                    alt={MOMENTS_IMAGES[0].alt}
+                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    loading="lazy"
+                    decoding="async"
                   />
-                </button>
-              </motion.div>
+                </div>
+                <figcaption className="pt-2.5 px-0.5 flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#1F4D3F]/75">
+                  <span>{MOMENTS_IMAGES[0].caption}</span>
+                </figcaption>
+              </div>
+            </motion.figure>
+
+            {/* CENTER CONTENT */}
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.8, ease: easeEditorial }}
+              className="order-1 lg:order-2 lg:col-span-6 text-center px-2 sm:px-6 flex flex-col items-center"
+            >
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F4D3F] mb-3.5">
+                {deliveryEyebrow}
+              </span>
+
+              <h2 className="font-editorial text-4xl sm:text-5xl lg:text-[54px] font-medium text-[#1F4D3F] tracking-[-0.015em] leading-[1.08]">
+                {deliveryTitle}
+              </h2>
+
+              <motion.span
+                initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.75, delay: prefersReducedMotion ? 0 : 0.14, ease: easeEditorial }}
+                className="block w-14 h-px bg-[#1F4D3F]/40 my-6 origin-center"
+                aria-hidden="true"
+              />
+
+              <h3 className="font-editorial text-2xl sm:text-[28px] lg:text-[32px] font-medium text-[#1F4D3F] tracking-[-0.005em] leading-[1.2] mb-2">
+                {momentsTitle}
+              </h3>
+
+              <p className="text-[15.5px] sm:text-[16.5px] font-semibold text-[#1F4D3F] leading-[1.45] tracking-[0.004em] mb-4">
+                {momentsLead}
+              </p>
+
+              <p className="text-[15px] sm:text-[16px] text-[#1E2E29] font-normal leading-[1.78] max-w-lg mx-auto mb-5">
+                {momentsDescription}
+              </p>
+
+              <p className="text-xs sm:text-[13.5px] text-[#2C3D38] font-medium leading-relaxed max-w-md mx-auto py-3 px-5 border-y border-[#1F4D3F]/18 mb-7">
+                {momentsDetails}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => handleOpenBooking("Moments by Bond")}
+                className="inline-flex items-center gap-2.5 h-11 px-8 rounded-none bg-[#1F4D3F] hover:bg-[#173B30] text-[#DDE8E7] text-[11px] font-semibold uppercase tracking-[0.18em] transition-[background-color,box-shadow,transform] duration-200 hover:shadow-[0_10px_24px_rgba(31,77,63,0.22)] active:scale-[0.98] cursor-pointer group"
+              >
+                <span>Curate a Moment</span>
+                <ArrowRight
+                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </button>
+            </motion.div>
+
+            {/* RIGHT IMAGE CARD (glides smoothly from far right edge on scroll) */}
+            <motion.figure
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: rightCardX, opacity: sideCardOpacity }
+              }
+              className="order-3 lg:order-3 lg:col-span-3 hidden lg:block lg:mt-10 group will-change-transform"
+            >
+              <div className="relative p-2.5 bg-white border border-[#1F4D3F]/20 shadow-[0_24px_60px_-20px_rgba(20,28,26,0.22)] rounded-none">
+                <span className="pointer-events-none absolute -top-px -right-px w-3.5 h-3.5 border-t-2 border-r-2 border-[#1F4D3F]" aria-hidden="true" />
+                <span className="pointer-events-none absolute -bottom-px -left-px w-3.5 h-3.5 border-b-2 border-l-2 border-[#1F4D3F]" aria-hidden="true" />
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-none bg-[#E4EEEC]">
+                  <img
+                    src={MOMENTS_IMAGES[1].src}
+                    alt={MOMENTS_IMAGES[1].alt}
+                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption className="pt-2.5 px-0.5 flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#1F4D3F]/75">
+                  <span>{MOMENTS_IMAGES[1].caption}</span>
+                </figcaption>
+              </div>
+            </motion.figure>
+          </div>
+
+          {/* Mobile / Tablet 2-Column Side-by-Side Row for Images 1 & 2 */}
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-5 mt-10 lg:hidden">
+            {[MOMENTS_IMAGES[0], MOMENTS_IMAGES[1]].map((img, idx) => (
+              <motion.figure
+                key={img.caption}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, x: idx === 0 ? -24 : 24, y: 12 }
+                }
+                whileInView={{ opacity: 1, x: 0, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.8, delay: prefersReducedMotion ? 0 : idx * 0.08, ease: easeEditorial }}
+                className="group"
+              >
+                <div className="relative p-1.5 sm:p-2 bg-white border border-[#1F4D3F]/20 shadow-md rounded-none">
+                  <span className="pointer-events-none absolute -top-px -left-px w-2.5 h-2.5 border-t-2 border-l-2 border-[#1F4D3F]" aria-hidden="true" />
+                  <span className="pointer-events-none absolute -bottom-px -right-px w-2.5 h-2.5 border-b-2 border-r-2 border-[#1F4D3F]" aria-hidden="true" />
+                  <div className="aspect-[3/4] w-full overflow-hidden rounded-none bg-[#E4EEEC]">
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      className="w-full h-full object-cover object-center"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption className="pt-2 text-[8.5px] sm:text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#1F4D3F]/75 truncate">
+                    {img.caption}
+                  </figcaption>
+                </div>
+              </motion.figure>
             ))}
           </div>
+
+          {/* BOTTOM FEATURE IMAGE CARD (rises smoothly from bottom edge on scroll) */}
+          <motion.figure
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { y: bottomCardY, opacity: bottomCardOpacity }
+            }
+            className="mt-6 sm:mt-8 lg:mt-12 max-w-3xl mx-auto group will-change-transform"
+          >
+            <div className="relative p-2 sm:p-2.5 bg-white border border-[#1F4D3F]/20 shadow-[0_28px_70px_-22px_rgba(20,28,26,0.24)] rounded-none">
+              <span className="pointer-events-none absolute -top-px -left-px w-4 h-4 border-t-2 border-l-2 border-[#1F4D3F]" aria-hidden="true" />
+              <span className="pointer-events-none absolute -top-px -right-px w-4 h-4 border-t-2 border-r-2 border-[#1F4D3F]" aria-hidden="true" />
+              <span className="pointer-events-none absolute -bottom-px -left-px w-4 h-4 border-b-2 border-l-2 border-[#1F4D3F]" aria-hidden="true" />
+              <span className="pointer-events-none absolute -bottom-px -right-px w-4 h-4 border-b-2 border-r-2 border-[#1F4D3F]" aria-hidden="true" />
+              <div className="aspect-[16/9] sm:aspect-[21/10] w-full overflow-hidden rounded-none bg-[#E4EEEC]">
+                <img
+                  src={MOMENTS_IMAGES[2].src}
+                  alt={MOMENTS_IMAGES[2].alt}
+                  className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption className="pt-2.5 px-1 flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#1F4D3F]/75">
+                <span>{MOMENTS_IMAGES[2].caption}</span>
+                <span className="hidden sm:inline text-[#1F4D3F]/55">CHRISTCHURCH · SOUTH ISLAND</span>
+              </figcaption>
+            </div>
+          </motion.figure>
         </div>
       </section>
 

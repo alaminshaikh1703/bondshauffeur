@@ -13,10 +13,18 @@ export interface SessionPayload {
 }
 
 function getAuthSecret(): Uint8Array {
-  const secret =
-    process.env.AUTH_SECRET ||
-    "bond-chauffeur-fallback-dev-secret-please-set-AUTH_SECRET-in-env";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.AUTH_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    if (!secret || secret.length < 32) {
+      throw new Error(
+        "CRITICAL SECURITY ERROR: AUTH_SECRET must be configured with at least 32 characters in production."
+      );
+    }
+    return new TextEncoder().encode(secret);
+  }
+  return new TextEncoder().encode(
+    secret || "bond-chauffeur-local-dev-only-secret-change-in-production"
+  );
 }
 
 export async function signSessionToken(payload: SessionPayload): Promise<string> {
@@ -29,13 +37,15 @@ export async function signSessionToken(payload: SessionPayload): Promise<string>
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime("24h")
     .sign(getAuthSecret());
 }
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, getAuthSecret());
+    const { payload } = await jwtVerify(token, getAuthSecret(), {
+      algorithms: ["HS256"],
+    });
     if (!payload.sub || !payload.role || !payload.username) return null;
     return {
       sub: String(payload.sub),
@@ -59,6 +69,25 @@ export async function getSession(): Promise<SessionPayload | null> {
 export async function requireApiSession(allowedRoles?: AdminRole[]): Promise<SessionPayload | null> {
   const session = await getSession();
   if (!session) return null;
-  if (allowedRoles && !allowedRoles.includes(session.role)) return null;
-  return session;
+
+  // Verify live account status & role in DB so deactivated/demoted accounts lose access immediately
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    const dbUser = await prisma.adminUser.findUnique({
+      where: { id: session.sub },
+      select: { id: true, isActive: true, role: true, username: true, email: true, name: true },
+    });
+    if (!dbUser || !dbUser.isActive) return null;
+    const liveRole: AdminRole = dbUser.role === "ADMIN" ? "ADMIN" : "MODERATOR";
+    if (allowedRoles && !allowedRoles.includes(liveRole)) return null;
+    return {
+      sub: dbUser.id,
+      username: dbUser.username,
+      email: dbUser.email,
+      name: dbUser.name,
+      role: liveRole,
+    };
+  } catch {
+    return null;
+  }
 }

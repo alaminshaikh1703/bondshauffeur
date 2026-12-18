@@ -63,7 +63,6 @@ export default async function ServicesPage() {
     <ServicesClient
       heroConfig={heroConfig}
       services={mappedServices.length > 0 ? mappedServices : undefined}
-      deliveryContent={siteContent.delivery}
       footerContent={siteContent.footer}
     />
   );

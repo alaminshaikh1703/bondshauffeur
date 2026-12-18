@@ -1,15 +1,25 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const conciergeSchema = z.object({
-  message: z.string().trim().min(5, "Please provide a brief message or request"),
-  email: z.string().trim().email("Please enter a valid email address"),
-  phone: z.string().trim().optional().nullable(),
+  message: z.string().trim().min(5, "Please provide a brief message or request").max(2000),
+  email: z.string().trim().email("Please enter a valid email address").max(160),
+  phone: z.string().trim().max(32).optional().nullable(),
 });
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rate = checkRateLimit(`concierge:${ip}`, 10, 15 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many concierge inquiries. Please wait a few minutes and try again." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+      );
+    }
+
     const body = await request.json();
     const parsed = conciergeSchema.safeParse(body);
     if (!parsed.success) {

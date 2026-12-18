@@ -16,11 +16,13 @@ import {
   X,
 } from "lucide-react";
 import { ESCAPE_SITE_URL, SITE_CONTACT } from "@/config/site";
+import type { FooterContent } from "@/lib/siteContent";
 
 interface LuxuryMenuDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onBookRide: () => void;
+  contact?: FooterContent;
 }
 
 interface NavLinkItem {
@@ -35,32 +37,33 @@ interface NavLinkItem {
 const MAIN_PAGES: NavLinkItem[] = [
   {
     title: "Home",
-    subtitle: "Sanctuary & private mobility",
+    subtitle: "A more considered world of private travel.",
     href: "/",
     action: "navigate",
   },
   {
     title: "Chauffeur Services",
-    subtitle: "Transfers, hourly charter & long distance",
+    subtitle: "Private Arrivals, Chauffeur Hire & Bespoke Journeys",
     href: "/services",
     action: "navigate",
   },
-  {
-    title: "Bond Escape",
-    subtitle: "Dedicated New Zealand travel & luxury expeditions",
-    href: ESCAPE_SITE_URL,
-    external: true,
-    action: "navigate",
-  },
-  {
-    title: "Vehicle Fleet",
-    subtitle: "Executive Sedan, Luxury SUV & Luxury Van",
+   {
+    title: "The Fleet",
+    subtitle: "Executive Sedan, SUV & Executive Van",
     targetId: "fleet",
     action: "scroll",
   },
   {
+    title: "Bond Escape",
+    subtitle: "	Private New Zealand journeys & wellness escapes",
+    href: "https://bondescape.com/",
+    external: true,
+    action: "navigate",
+  },
+ 
+  {
     title: "The Bond Approach",
-    subtitle: "Considered, comfortable & discreet travel",
+    subtitle: "Personal attention, considered & discreet",
     targetId: "standards",
     action: "scroll",
   },
@@ -70,9 +73,14 @@ export function LuxuryMenuDrawer({
   isOpen,
   onClose,
   onBookRide,
+  contact,
 }: LuxuryMenuDrawerProps) {
   const router = useRouter();
   const lenis = useLenis();
+  const phoneDisplay = contact?.phoneDisplay || SITE_CONTACT.phoneDisplay;
+  const phoneHref = contact?.phoneHref || SITE_CONTACT.phoneHref;
+  const email = contact?.email || SITE_CONTACT.email;
+  const emailHref = contact?.emailHref || SITE_CONTACT.emailHref;
 
   // Handle escape key
   useEffect(() => {
@@ -274,7 +282,7 @@ export function LuxuryMenuDrawer({
                     }}
                     className="w-full py-3.5 px-6 rounded-none bg-[#DDE8E7] hover:bg-white text-[#141C1A] font-semibold text-xs uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2 shadow-sm transition-colors duration-200 cursor-pointer active:scale-[0.98]"
                   >
-                    <span>Instant Ride Reservation</span>
+                    <span>Arrange Your Journey</span>
                     <ArrowUpRight className="w-4 h-4 stroke-[2.2]" />
                   </button>
                 </div>
@@ -286,11 +294,11 @@ export function LuxuryMenuDrawer({
                       {SITE_CONTACT.phoneRegionLabel}
                     </span>
                     <a
-                      href={SITE_CONTACT.phoneHref}
+                      href={phoneHref}
                       className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-[#F6F9F8] hover:text-[#DDE8E7] transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5 text-[#DDE8E7]" />
-                      <span>{SITE_CONTACT.phoneDisplay}</span>
+                      <span>{phoneDisplay}</span>
                     </a>
                   </div>
 
@@ -300,11 +308,11 @@ export function LuxuryMenuDrawer({
                       Private Inquiries
                     </span>
                     <a
-                      href={SITE_CONTACT.emailHref}
+                      href={emailHref}
                       className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-[#F6F9F8] hover:text-[#DDE8E7] transition-colors"
                     >
                       <Mail className="w-3.5 h-3.5 text-[#DDE8E7]" />
-                      <span>{SITE_CONTACT.email}</span>
+                      <span>{email}</span>
                     </a>
                   </div>
 
